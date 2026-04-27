@@ -1,0 +1,3294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamapochi - Classic Edition</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;600;700&display=swap');
+
+    :root {
+      --shell-main: #ff7b1c;
+      --shell-light: #ff9c4f;
+      --shell-dark: #d95c00;
+      --shell-shadow: #b34500;
+      --lcd-bg: #8ba671;
+      --lcd-shadow: #3b4d2e;
+      --lcd-text: #2f3e22;
+      --btn-color: #ffd085;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-body: 'Outfit', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: transparent;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* KANTO STARTERS ANIMATED BACKGROUND */
+    .bg-pokeball-theme {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      overflow: hidden;
+      background: #0f172a;
+      pointer-events: none;
+    }
+
+    .blob-grass {
+      position: absolute;
+      top: -10vh;
+      left: -10vw;
+      width: 70vw;
+      height: 70vh;
+      background: radial-gradient(circle, #22c55e 0%, #15803d 70%);
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      animation: blobFloat 20s infinite alternate ease-in-out;
+    }
+
+    .blob-fire {
+      position: absolute;
+      bottom: -20vh;
+      right: -10vw;
+      width: 70vw;
+      height: 70vh;
+      background: radial-gradient(circle, #ef4444 0%, #b91c1c 70%);
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.5;
+      animation: blobFloat2 25s infinite alternate-reverse ease-in-out;
+    }
+
+    .blob-water {
+      position: absolute;
+      top: 30%;
+      left: 30%;
+      width: 60vw;
+      height: 60vh;
+      background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 70%);
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.4;
+      animation: blobFloat 30s infinite alternate ease-in-out;
+    }
+
+    .bg-pokeball-svg {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.04;
+    }
+
+    .pb1 {
+      width: 400px;
+      height: 400px;
+      top: -100px;
+      left: -100px;
+      animation: floatPkmn 40s linear infinite;
+    }
+
+    .pb2 {
+      width: 300px;
+      height: 300px;
+      bottom: 10vh;
+      right: -50px;
+      animation: floatPkmn 35s linear infinite reverse;
+    }
+
+    .pb3 {
+      width: 250px;
+      height: 250px;
+      top: 40vh;
+      left: 15vw;
+      animation: floatPkmn 25s linear infinite;
+      opacity: 0.03;
+    }
+
+    @keyframes floatPkmn {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-50px) rotate(180deg);
+      }
+
+      100% {
+        transform: translateY(0) rotate(360deg);
+      }
+    }
+
+    /* Volcano Background Environment */
+    .bg-volcano {
+      position: absolute;
+      bottom: -5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70vw;
+      height: 35vh;
+      background: #050510;
+      clip-path: polygon(45% 0, 55% 0, 100% 100%, 0% 100%);
+      filter: blur(6px);
+    }
+
+    .bg-crater-glow {
+      position: absolute;
+      bottom: 28vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12vw;
+      height: 3vh;
+      background: #ea580c;
+      border-radius: 50%;
+      filter: blur(12px);
+      box-shadow: 0 -20px 80px 30px rgba(234, 88, 12, 0.8), 0 0 100px rgba(220, 38, 38, 0.4);
+      animation: eruptGlow 3s infinite alternate ease-in-out;
+    }
+
+    @keyframes eruptGlow {
+      0% {
+        opacity: 0.6;
+        transform: translateX(-50%) scale(1);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.2);
+      }
+    }
+
+    /* Starter Elemental Particles */
+    .bg-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.8;
+    }
+
+    .bg-leaf {
+      width: 15px;
+      height: 15px;
+      background: #4ade80;
+      border-radius: 0 50% 50% 50%;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+      animation: leafFloat linear forwards;
+    }
+
+    .bg-ember {
+      width: 8px;
+      height: 8px;
+      background: #fb923c;
+      border-radius: 50%;
+      box-shadow: 0 0 15px 4px rgba(251, 146, 60, 0.8);
+      animation: emberFloat linear forwards;
+    }
+
+    .bg-bubble {
+      width: 12px;
+      height: 12px;
+      background: transparent;
+      border: 2px solid #60a5fa;
+      border-radius: 50%;
+      box-shadow: inset 0 0 5px rgba(96, 165, 250, 0.5), 0 0 5px rgba(96, 165, 250, 0.5);
+      animation: bubbleFloat linear forwards;
+    }
+
+    @keyframes leafFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(0) rotate(0deg);
+      }
+
+      20% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-100vh) rotate(360deg) translateX(50px);
+      }
+    }
+
+    @keyframes emberFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(1);
+      }
+
+      20% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-120vh) scale(0.2) translateX(-30px);
+      }
+    }
+
+    @keyframes bubbleFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5);
+      }
+
+      20% {
+        opacity: 0.8;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-80vh) scale(1.5) translateX(30px);
+      }
+    }
+
+    .bg-glass {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      box-shadow: inset 0 0 100px rgba(255, 255, 255, 0.05);
+    }
+
+    @keyframes blobFloat {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(2vw, 3vh) scale(1.05);
+      }
+    }
+
+    @keyframes blobFloat2 {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(-3vw, -2vh) scale(1.02);
+      }
+    }
+
+    @keyframes blobLine {
+      0% {
+        transform: translateY(-50%) scaleY(1);
+      }
+
+      100% {
+        transform: translateY(-48%) scaleY(1.3);
+      }
+    }
+
+    .tamagotchi-wrapper {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .keychain-loop {
+      position: absolute;
+      top: -15px;
+      width: 30px;
+      height: 40px;
+      border: 6px solid #ccc;
+      border-radius: 20px;
+      z-index: -1;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 5px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .tamagotchi-egg {
+      width: 320px;
+      height: 440px;
+      background: linear-gradient(145deg, var(--shell-light), var(--shell-main), var(--shell-dark));
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: inset -10px -20px 30px rgba(0, 0, 0, 0.3), inset 10px 20px 30px rgba(255, 255, 255, 0.4), 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 4px var(--shell-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+      padding-top: 50px;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+
+    .brand-print {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: rgba(0, 0, 0, 0.4);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+    }
+
+    .reset-button {
+      position: absolute;
+      right: 35px;
+      top: 150px;
+      width: 8px;
+      height: 8px;
+      background: #444;
+      border-radius: 50%;
+      border: 1px solid #222;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+    }
+
+    .screen-bezel {
+      width: 200px;
+      height: 200px;
+      background: #bbcfab;
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: inset 4px 4px 10px rgba(0, 0, 0, 0.4), inset -2px -2px 5px rgba(255, 255, 255, 0.5), 0 2px 2px rgba(255, 255, 255, 0.3), 0 -2px 4px rgba(0, 0, 0, 0.1);
+      display: flex;
+    }
+
+    .lcd-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--lcd-bg);
+      border-radius: 8px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: var(--lcd-text);
+      font-family: var(--font-pixel);
+    }
+
+    .lcd-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(47, 62, 34, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 62, 34, 0.05) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+    }
+
+    .lcd-night-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(47, 62, 34, 0.3);
+      pointer-events: none;
+      z-index: 10;
+      display: none;
+    }
+
+    .lcd-weather {
+      position: absolute;
+      top: 15px;
+      right: 4px;
+      font-size: 8px;
+      z-index: 10;
+      opacity: 0.8;
+    }
+
+    .rain-drop {
+      position: absolute;
+      width: 1px;
+      height: 3px;
+      background: rgba(47, 62, 34, 0.6);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10px);
+      }
+
+      100% {
+        transform: translateY(200px);
+      }
+    }
+
+    .flash-lightning {
+      animation: flashLight 10s infinite;
+    }
+
+    @keyframes flashLight {
+
+      0%,
+      95%,
+      98%,
+      100% {
+        background: var(--lcd-bg);
+      }
+
+      96%,
+      99% {
+        background: #dceacb;
+      }
+    }
+
+
+    .top-lcd-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px;
+      font-size: 7px;
+      z-index: 1;
+      border-bottom: 2px solid rgba(47, 62, 34, 0.2);
+    }
+
+    .lcd-points {
+      animation: blink 2s infinite step-end;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .lcd-name {
+      text-align: center;
+      padding-top: 5px;
+      font-size: 9px;
+      z-index: 1;
+    }
+
+    .pet-stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .pet-img {
+      max-width: 60px;
+      max-height: 60px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: grayscale(1) contrast(1.5) sepia(1) hue-rotate(50deg) saturate(3) brightness(0.7);
+      transition: filter 0.3s;
+    }
+
+    .pet-sick {
+      filter: grayscale(1) contrast(1.2) sepia(1) hue-rotate(90deg) saturate(4) brightness(0.6);
+    }
+
+    .pet-sad {
+      filter: grayscale(1) contrast(1.3) sepia(1) hue-rotate(200deg) saturate(2) brightness(0.7);
+    }
+
+    .anim-sleep .pet-img {
+      animation: petBreathe 3s infinite ease-in-out;
+      opacity: 0.7;
+    }
+
+    @keyframes petBreathe {
+
+      0%,
+      100% {
+        transform: scale(1, 1);
+      }
+
+      50% {
+        transform: scale(1.05, 0.95) translateY(2px);
+      }
+    }
+
+    .anim-play .pet-img {
+      animation: petJump 0.4s ease-in-out 3;
+    }
+
+    @keyframes petJump {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    .anim-eat .pet-img {
+      animation: petChomp 0.3s step-end 4;
+    }
+
+    @keyframes petChomp {
+
+      0%,
+      100% {
+        transform: scaleX(1);
+      }
+
+      50% {
+        transform: scaleX(1.2);
+      }
+    }
+
+    .anim-dead {
+      animation: none !important;
+      transform: rotate(90deg) translateY(20px);
+      filter: grayscale(1) contrast(5) brightness(0.3) !important;
+    }
+
+    .lcd-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px;
+      z-index: 1;
+      height: 45px;
+    }
+
+    .lcd-stat-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lcd-stat-icon {
+      font-size: 6px;
+      width: 12px;
+    }
+
+    .lcd-stat-bar-bg {
+      flex: 1;
+      height: 6px;
+      border: 1px solid var(--lcd-text);
+      padding: 1px;
+    }
+
+    .lcd-stat-bar-fill {
+      height: 100%;
+      background: var(--lcd-text);
+      transition: width 0.5s step-end;
+    }
+
+    .lcd-warning {
+      font-size: 5px;
+      animation: blink 1s infinite;
+      width: 8px;
+      text-align: center;
+    }
+
+    .egg-shake {
+      animation: shake 0.5s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-5px) rotate(-2deg);
+      }
+
+      75% {
+        transform: translateX(5px) rotate(2deg);
+      }
+    }
+
+    /* OVERLAYS */
+    .lcd-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--lcd-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .lcd-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .lcd-selector-img {
+      width: 50px;
+      height: 50px;
+      image-rendering: pixelated;
+      margin: 5px 0;
+      filter: grayscale(1) contrast(1.5) sepia(1) hue-rotate(50deg) saturate(3) brightness(0.7);
+    }
+
+    .lcd-input {
+      background: transparent;
+      border: 1px solid var(--lcd-text);
+      color: var(--lcd-text);
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      padding: 4px;
+      width: 130px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 5px;
+    }
+
+    .locked-sprite {
+      filter: grayscale(1) contrast(5) brightness(0.1) !important;
+      opacity: 0.5;
+    }
+
+    /* MINIGAME */
+    .minigame-bar {
+      width: 120px;
+      height: 12px;
+      border: 2px solid var(--lcd-text);
+      margin: 10px 0;
+      position: relative;
+    }
+
+    .minigame-target {
+      position: absolute;
+      left: 45px;
+      width: 30px;
+      height: 100%;
+      background: rgba(47, 62, 34, 0.3);
+      border-left: 1px dashed var(--lcd-text);
+      border-right: 1px dashed var(--lcd-text);
+    }
+
+    .minigame-cursor {
+      position: absolute;
+      top: -2px;
+      left: 0;
+      width: 4px;
+      height: 12px;
+      background: var(--lcd-text);
+      transition: left 0.1s linear;
+    }
+
+    .msg-popup {
+      position: absolute;
+      top: 40%;
+      font-size: 10px;
+      opacity: 0;
+      transform: scale(0.5);
+      z-index: 25;
+      font-weight: bold;
+    }
+
+    .msg-anim {
+      animation: popMsg 1s ease-out forwards;
+    }
+
+    @keyframes popMsg {
+      0% {
+        opacity: 1;
+        transform: scale(0.5);
+      }
+
+      20% {
+        transform: scale(1.2);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-20px) scale(1);
+      }
+    }
+
+
+    .lcd-particle {
+      position: absolute;
+      font-size: 10px;
+      pointer-events: none;
+      z-index: 15;
+      color: var(--lcd-text);
+      animation: floatLcd 1s ease-out forwards;
+    }
+
+    @keyframes floatLcd {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.5);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-40px) scale(1.2);
+      }
+    }
+
+    .lcd-zzz {
+      position: absolute;
+      font-size: 10px;
+      color: var(--lcd-text);
+      animation: zzzLcd 1.5s ease-in-out infinite;
+      z-index: 15;
+    }
+
+    @keyframes zzzLcd {
+
+      0%,
+      100% {
+        opacity: 0;
+        transform: translateY(0);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateY(-10px);
+      }
+    }
+
+    /* HARDWARE BUTTONS */
+    .hardware-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 35px;
+    }
+
+    .hw-btn-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .hw-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--btn-color);
+      border: none;
+      box-shadow: inset -2px -2px 6px rgba(0, 0, 0, 0.3), inset 2px 2px 6px rgba(255, 255, 255, 0.8), 0 6px 4px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .hw-btn:active {
+      transform: translateY(4px);
+      box-shadow: inset -1px -1px 4px rgba(0, 0, 0, 0.3), inset 1px 1px 4px rgba(255, 255, 255, 0.8), 0 2px 2px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .hw-btn-label {
+      font-family: var(--font-pixel);
+      font-size: 6px;
+      color: rgba(0, 0, 0, 0.5);
+      letter-spacing: 1px;
+    }
+
+    /* CURE BUTTON */
+    .cure-btn-wrapper {
+      position: absolute;
+      right: 20px;
+      top: 220px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cure-btn-wrapper.active {
+      display: flex;
+    }
+
+    .cure-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ff4444;
+      border: none;
+      box-shadow: inset -1px -1px 3px rgba(0, 0, 0, 0.3), inset 1px 1px 3px rgba(255, 255, 255, 0.8), 0 3px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+    }
+
+    .cure-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.3), inset 1px 1px 2px rgba(255, 255, 255, 0.8), 0 1px 1px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ACHIEVEMENTS */
+    .badges-container {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 15px;
+      min-height: 15px;
+    }
+
+    .badge-icon {
+      font-size: 10px;
+      filter: grayscale(1);
+      opacity: 0.3;
+      transition: all 0.3s;
+    }
+
+    .badge-icon.unlocked {
+      filter: grayscale(0);
+      opacity: 1;
+      transform: scale(1.1);
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+
+    /* LEADERBOARD */
+    .leaderboard-list {
+      font-size: 5px;
+      text-align: left;
+      width: 80%;
+      margin: 5px auto;
+      padding: 2px;
+      border: 1px dashed var(--lcd-text);
+    }
+
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 2px 0;
+    }
+
+
+    /* FLASH ANIMATION (Rare Candy) */
+    .flash-win {
+      animation: screenFlash 0.5s ease-out 3;
+    }
+
+    @keyframes screenFlash {
+
+      0%,
+      100% {
+        filter: invert(0);
+      }
+
+      50% {
+        filter: invert(1);
+      }
+    }
+
+    /* DEV FAST FORWARD */
+    .dev-btn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 999;
+    }
+
+    /* INSTRUCTIONS MANUAL */
+    .instructions-panel {
+      position: absolute;
+      left: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      max-width: 320px;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      color: rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .instructions-panel.collapsed {
+      max-width: 150px;
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .instructions-panel.collapsed .instructions-content {
+      max-height: 0;
+      padding: 0 24px;
+      opacity: 0;
+    }
+
+    .instructions-content {
+      max-height: 800px;
+      /* Arbitrary large Max height for transition */
+      padding: 0 24px 24px;
+      opacity: 1;
+      transition: all 0.4s ease;
+    }
+
+    .instructions-header {
+      padding: 15px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .instructions-header h3 {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--btn-color);
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .toggle-arrow {
+      transition: transform 0.3s;
+      font-size: 10px;
+    }
+
+    .instructions-panel.collapsed .toggle-arrow {
+      transform: rotate(-90deg);
+    }
+
+    .instructions-panel hr {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 15px;
+    }
+
+    .instructions-panel strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #fff;
+    }
+
+    .instructions-panel p {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .spacer {
+      height: 12px;
+    }
+
+    @media (max-width: 800px) {
+      .instructions-panel {
+        position: relative;
+        left: 0;
+        top: 0;
+        transform: none;
+        margin-bottom: 30px;
+        max-width: 90%;
+      }
+
+      body {
+        flex-direction: column-reverse;
+        justify-content: flex-end;
+        padding: 40px 0;
+        overflow-y: auto;
+      }
+
+      .system-menu {
+        bottom: 10px;
+        right: 10px;
+      }
+    }
+
+    /* SYSTEM MENU */
+    .system-menu {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      z-index: 50;
+      width: 90%;
+      max-width: 650px;
+    }
+
+    .sys-btn {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.8);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+      text-align: center;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .sys-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ===== RIGHT SIDE PANEL ===== */
+    .right-panel {
+      position: absolute;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 50;
+      width: 230px;
+      max-height: 90vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding-right: 5px;
+    }
+
+    .right-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .glass-card {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .glass-card-header {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--btn-color);
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 1px;
+    }
+
+    /* POKEDEX CARD */
+    .pokedex-body {
+      padding: 12px 16px;
+    }
+
+    .pokedex-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pokedex-sprite-wrap {
+      width: 54px;
+      height: 54px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pokedex-sprite-wrap img {
+      width: 44px;
+      height: 44px;
+      image-rendering: pixelated;
+      object-fit: contain;
+      filter: brightness(1.1) saturate(1.2);
+    }
+
+    .pokedex-meta {
+      flex: 1;
+    }
+
+    .pokedex-name {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .pokedex-id {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+      margin-bottom: 5px;
+    }
+
+    .type-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-right: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .pokedex-fact {
+      font-size: 11px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.6);
+      font-style: italic;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 8px;
+      min-height: 42px;
+    }
+
+    /* MOOD DIARY */
+    .diary-body {
+      padding: 8px 14px 12px;
+      max-height: 140px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    }
+
+    .diary-entry {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 7px;
+      animation: diarySlideIn 0.3s ease;
+    }
+
+    @keyframes diarySlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .diary-time {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+      padding-top: 1px;
+      min-width: 36px;
+    }
+
+    .diary-text {
+      font-size: 11px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .diary-empty {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.3);
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    /* PERSONALITY QUIZ */
+    .quiz-body {
+      padding: 10px 16px 14px;
+    }
+
+    .quiz-question {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.75);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+
+    .quiz-opt-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 209, 133, 0.4);
+      color: #fff;
+    }
+
+    .quiz-result {
+      text-align: center;
+    }
+
+    .quiz-trait-badge {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--btn-color);
+      background: rgba(255, 209, 133, 0.1);
+      border: 1px solid rgba(255, 209, 133, 0.3);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .quiz-buff-desc {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      line-height: 1.5;
+    }
+
+    .quiz-reset-btn {
+      margin-top: 8px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.4);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-reset-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    @media (max-width: 1100px) {
+      .right-panel {
+        position: relative;
+        right: 0;
+        top: 0;
+        transform: none;
+        width: 90%;
+        margin-top: 20px;
+      }
+    }
+
+    /* APP MODALS */
+    .app-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      width: 450px;
+      max-width: 90vw;
+      color: #fff;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .app-modal.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .app-modal h2 {
+      margin-bottom: 20px;
+      font-size: 16px;
+      letter-spacing: 1px;
+      color: var(--btn-color);
+      font-family: var(--font-pixel);
+    }
+
+    .battle-arena {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .battle-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 40%;
+    }
+
+    .battle-side img {
+      width: 80px;
+      height: 80px;
+      image-rendering: pixelated;
+    }
+
+    .player-side img {
+      transform: scaleX(-1);
+    }
+
+    .battle-hp-bg {
+      width: 100%;
+      height: 8px;
+      background: #333;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 5px 0;
+    }
+
+    .battle-hp-fill {
+      width: 100%;
+      height: 100%;
+      background: #4ade80;
+      transition: width 0.3s;
+    }
+
+    .battle-name {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .battle-vs {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: #ffeb3b;
+    }
+
+    .battle-log {
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 20px;
+      min-height: 20px;
+    }
+
+    .battle-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .battle-actions button {
+      flex: 1;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .battle-actions button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .inv-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 15px 5px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: 0.2s;
+    }
+
+    .inv-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .inv-icon {
+      font-size: 30px;
+      margin-bottom: 5px;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+    }
+
+    .inv-count {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: #ef4444;
+      color: white;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .inv-name {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .evo-tree-container {
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-right: 10px;
+    }
+
+    .evo-chain {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .evo-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 80px;
+    }
+
+    .evo-node img {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+    }
+
+    .evo-node.locked {
+      opacity: 0.3;
+      filter: grayscale(1);
+    }
+
+    .evo-node.locked img {
+      filter: brightness(0);
+    }
+
+    .evo-arrow {
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Kanto Starters & Volcano Background Elements -->
+  <div class="bg-pokeball-theme">
+    <!-- Volcano Environment -->
+    <div class="bg-volcano"></div>
+    <div class="bg-crater-glow"></div>
+
+    <div class="blob-grass"></div>
+    <div class="blob-fire"></div>
+    <div class="blob-water"></div>
+
+    <!-- Faint Rotating Pokeballs -->
+    <svg class="bg-pokeball-svg pb1" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="none" stroke="white" stroke-width="3" />
+      <line x1="2" y1="50" x2="38" y2="50" stroke="white" stroke-width="3" />
+      <line x1="62" y1="50" x2="98" y2="50" stroke="white" stroke-width="3" />
+      <circle cx="50" cy="50" r="12" fill="none" stroke="white" stroke-width="3" />
+    </svg>
+    <svg class="bg-pokeball-svg pb2" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="none" stroke="white" stroke-width="3" />
+      <line x1="2" y1="50" x2="38" y2="50" stroke="white" stroke-width="3" />
+      <line x1="62" y1="50" x2="98" y2="50" stroke="white" stroke-width="3" />
+      <circle cx="50" cy="50" r="12" fill="none" stroke="white" stroke-width="3" />
+    </svg>
+    <svg class="bg-pokeball-svg pb3" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="none" stroke="white" stroke-width="3" />
+      <line x1="2" y1="50" x2="38" y2="50" stroke="white" stroke-width="3" />
+      <line x1="62" y1="50" x2="98" y2="50" stroke="white" stroke-width="3" />
+      <circle cx="50" cy="50" r="12" fill="none" stroke="white" stroke-width="3" />
+    </svg>
+  </div>
+  <div class="bg-glass"></div>
+
+  <button class="dev-btn" id="devFF">+24H SKP</button>
+
+  <div class="instructions-panel collapsed" id="manualPanel">
+    <div class="instructions-header" id="manualToggle">
+      <h3>📖 MANUAL</h3>
+      <span class="toggle-arrow">▼</span>
+    </div>
+
+    <div class="instructions-content">
+      <hr>
+      <strong>🕹️ CONTROLS</strong>
+      <p>• Use the physical buttons <b>A (◀)</b>, <b>B (OK)</b>, and <b>C (▶)</b> to choose your avatar.</p>
+      <p>• Feed (A), Play (B), and Rest (C) to keep stats high!</p>
+      <div class="spacer"></div>
+      <strong>🔥 THE STREAK</strong>
+      <p>• You <b>MUST</b> interact at least once every 24 hours.</p>
+      <p>• Failing to do so breaks your streak and causes an <b>INSTANT GAME OVER</b>.</p>
+      <div class="spacer"></div>
+      <strong>⭐ LEVELING UP</strong>
+      <p>• Keep stats >80 to earn Passive Points (PTS).</p>
+      <p>• Higher points unlock legendary Pokémon like Charizard and Gengar.</p>
+      <p>• Slot Machine chance: "Playing" occasionally drops a Rare Candy for an instant <b>+500 PTS</b>!</p>
+      <div class="spacer"></div>
+      <strong>🤝 TRADING CODES</strong>
+      <p>• Open your browser dev console (F12) on the Select screen to find your pet's Trade Code.</p>
+      <p>• Type a friend's code into the <i>NAME/CODE</i> box to import their pet and steal their streak!</p>
+    </div>
+  </div>
+
+  <div class="tamagotchi-wrapper">
+    <div class="keychain-loop"></div>
+
+    <div class="tamagotchi-egg">
+      <div class="brand-print">POCKET PET</div>
+      <button class="reset-button" id="btnSwitch" title="Switch Pet / Reset"></button>
+
+      <!-- Screen Unit -->
+      <div class="screen-bezel">
+        <div class="lcd-screen" id="screen">
+          <div class="lcd-night-overlay" id="nightOverlay"></div>
+
+          <!-- Top Status Bar -->
+          <div class="top-lcd-bar">
+            <span>LVL:<span id="lvlValue">1</span></span>
+            <span class="lcd-points" id="streakValue">🔥0</span>
+          </div>
+
+          <!-- Pet Name & Mood -->
+          <div class="lcd-name"><span id="moodIcon">😐</span> <span id="petNameText">PET</span></div>
+
+
+          <!-- Stage -->
+          <div class="pet-stage" id="petStage">
+            <img class="pet-img" id="petImg" src="" alt="pet">
+          </div>
+
+          <!-- Stats Block -->
+          <div class="lcd-stats">
+            <div class="lcd-stat-row"><span class="lcd-stat-icon">🍖</span>
+              <div class="lcd-stat-bar-bg">
+                <div class="lcd-stat-bar-fill" id="hungerBar"></div>
+              </div><span class="lcd-warning" id="warnHunger"></span>
+            </div>
+            <div class="lcd-stat-row"><span class="lcd-stat-icon">☺</span>
+              <div class="lcd-stat-bar-bg">
+                <div class="lcd-stat-bar-fill" id="happinessBar"></div>
+              </div><span class="lcd-warning" id="warnHappiness"></span>
+            </div>
+            <div class="lcd-stat-row"><span class="lcd-stat-icon">⚡</span>
+              <div class="lcd-stat-bar-bg">
+                <div class="lcd-stat-bar-fill" id="energyBar"></div>
+              </div><span class="lcd-warning" id="warnEnergy"></span>
+            </div>
+          </div>
+
+          <!-- MINIGAME OVERLAY -->
+          <div class="lcd-overlay" id="lcdMinigame">
+            <div style="font-size:7px; margin-bottom:5px;">TIMING GAME!</div>
+            <div class="minigame-bar">
+              <div class="minigame-target"></div>
+              <div class="minigame-cursor" id="minigameCursor"></div>
+            </div>
+            <div style="font-size:5px;">(PRESS B TO STOP)</div>
+          </div>
+
+
+          <!-- SELECTION MENU -->
+          <div class="lcd-overlay" id="lcdSelection">
+            <div style="font-size:6px; margin-bottom:2px; margin-top:20px;">CHOOSE & TRADE:</div>
+            <img class="lcd-selector-img" id="selectorImg" src="">
+            <div style="font-size:6px; margin-bottom:5px;" id="lockStatus">(A:◀ B:OK C:▶)</div>
+            <input type="text" id="nameInput" class="lcd-input" maxlength="20" placeholder="NAME / CODE...">
+          </div>
+
+          <!-- FOOD MENU -->
+          <div class="lcd-overlay" id="lcdFoodMenu">
+            <div style="font-size:7px; margin-bottom:5px; margin-top:20px;">FEED:</div>
+            <div id="foodItemName" style="font-size:8px; margin-bottom:2px;">BERRY</div>
+            <div id="foodItemDesc" style="font-size:5px; margin-bottom:5px;">FREE (+20H)</div>
+            <div style="font-size:6px;">(A:◀ B:OK C:▶)</div>
+          </div>
+
+          <!-- SHOP MENU -->
+          <div class="lcd-overlay" id="lcdShopMenu">
+            <div style="font-size:7px; margin-bottom:5px; margin-top:20px;">SHOP:</div>
+            <div id="shopItemName" style="font-size:8px; margin-bottom:2px;">FOREST</div>
+            <div id="shopItemDesc" style="font-size:5px; margin-bottom:5px;">COST: 500 PTS</div>
+            <div style="font-size:6px;">(A:◀ B:BUY C:▶)</div>
+          </div>
+
+          <!-- DEATH SCREEN -->
+          <div class="lcd-overlay" id="lcdDeath">
+            <div style="font-size: 16px; margin-top: 5px;" id="deathIcon">✝</div>
+            <div style="font-size: 6px; margin-bottom: 2px;" id="deadPetName">PET</div>
+            <div style="font-size: 5px; margin-bottom: 2px;" id="deathReason">STARVED...</div>
+            <div style="font-size: 6px; margin-bottom: 2px;">SCORE: <span id="finalScore">0</span></div>
+            <div class="leaderboard-list" id="leaderboardList"></div>
+            <div style="font-size: 5px; margin-top: 2px;">(B: RESET)</div>
+          </div>
+
+          <!-- WEATHER LAYER -->
+          <div id="lcdWeather" class="lcd-weather"></div>
+          <div id="lcdRainContainer"></div>
+
+
+        </div>
+      </div>
+
+      <!-- Physical Buttons -->
+      <div class="hardware-buttons">
+        <div class="hw-btn-wrapper"><button class="hw-btn" id="btnFeed"></button><span class="hw-btn-label">A.
+            FEED</span></div>
+        <div class="hw-btn-wrapper"><button class="hw-btn" id="btnPlay" style="margin-top: 15px;"></button><span
+            class="hw-btn-label">B. PLAY</span></div>
+        <div class="hw-btn-wrapper"><button class="hw-btn" id="btnSleep"></button><span class="hw-btn-label">C.
+            REST</span></div>
+      </div>
+
+      <!-- Sick Cure Button -->
+      <div class="cure-btn-wrapper" id="cureBtnWrapper">
+        <button class="cure-btn" id="btnCure" title="Cure Sickness"></button>
+        <span class="hw-btn-label" style="font-size: 5px;">D. CURE</span>
+      </div>
+
+      <!-- Achievements Display -->
+      <div class="badges-container" id="badgesContainer">
+        <span class="badge-icon" id="badge-streak" title="7-Day Streak">🔥</span>
+        <span class="badge-icon" id="badge-jackpot" title="Jackpot">💎</span>
+        <span class="badge-icon" id="badge-level100" title="Level 100">👑</span>
+        <span class="badge-icon" id="badge-legendary" title="10,000 Points">🌟</span>
+        <span class="badge-icon" id="badge-survivor" title="Cured Sickness x3">💊</span>
+      </div>
+
+
+    </div>
+  </div>
+
+
+  <!-- APP MODALS -->
+  <div class="app-modal" id="modalEvoTree">
+    <button class="modal-close" onclick="closeModal('modalEvoTree')">X</button>
+    <h2>🧬 EVOLUTION TREE</h2>
+    <div class="evo-tree-container" id="evoTreeContainer"></div>
+  </div>
+  <div class="app-modal" id="modalBattle" style="padding:0; overflow:hidden;">
+    <button class="modal-close" onclick="closeModal('modalBattle')"
+      style="z-index: 100; top: 5px; right: 5px; background: rgba(0,0,0,0.5);">X</button>
+    <div class="battle-screen-gba">
+      <div class="battle-arena">
+        <div class="battle-side enemy-side">
+          <div class="gba-box enemy-box">
+            <div class="battle-name" id="battleEnemyName">Wild Pet</div>
+            <div class="battle-hp-bar">
+              <div class="battle-hp-fill" id="battleEnemyHP"></div>
+            </div>
+          </div>
+          <img id="battleEnemyImg" src="">
+        </div>
+        <div class="battle-side player-side">
+          <img id="battlePlayerImg" src="">
+          <div class="gba-box player-box">
+            <div class="battle-name" id="battlePlayerName">My Pet</div>
+            <div class="battle-hp-bar">
+              <div class="battle-hp-fill" id="battlePlayerHP"></div>
+            </div>
+            <div class="battle-hp-text" id="battlePlayerHPText">100/100</div>
+          </div>
+        </div>
+      </div>
+      <div class="gba-bottom">
+        <div class="gba-dialog" id="battleDialog">A wild POKéMON appeared!</div>
+        <div class="gba-menu" id="battleMainMenu">
+          <div class="gba-btn" onclick="openFightMenu()">FIGHT</div>
+          <div class="gba-btn" onclick="openBattleBag()">BAG</div>
+          <div class="gba-btn" onclick="battleRun()">RUN</div>
+        </div>
+        <div class="gba-menu gba-fight-menu" id="battleFightMenu" style="display:none; grid-template-columns: 1fr 1fr;">
+          <div class="gba-btn move-btn" id="move0" onclick="useMove(0)">-</div>
+          <div class="gba-btn move-btn" id="move1" onclick="useMove(1)">-</div>
+          <div class="gba-btn move-btn" id="move2" onclick="useMove(2)">-</div>
+          <div class="gba-btn move-btn" id="move3" onclick="useMove(3)">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="app-modal" id="modalInventory">
+    <button class="modal-close" onclick="closeModal('modalInventory')">X</button>
+    <h2>🎒 BAG</h2>
+    <div class="inventory-grid" id="inventoryGrid"></div>
+  </div>
+  <div class="app-modal" id="modalGiftCard">
+    <button class="modal-close" onclick="closeModal('modalGiftCard')">X</button>
+    <h2>🎁 GIFT CARD GENERATOR</h2>
+    <canvas id="giftCardCanvas" width="400" height="250"
+      style="width:100%; border-radius:10px; margin-bottom:10px;"></canvas>
+    <button onclick="downloadGiftCard()"
+      style="padding:10px; width:100%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; cursor:pointer;">💾
+      DOWNLOAD PNG</button>
+  </div>
+
+  <!-- System Menu -->
+  <div class="system-menu">
+    <button class="sys-btn" onclick="openModal('modalBattle')">⚔️ BATTLE</button>
+    <button class="sys-btn" onclick="openModal('modalInventory')">🎒 BAG</button>
+    <button class="sys-btn" onclick="openModal('modalEvoTree')">🧬 EVO TREE</button>
+    <button class="sys-btn" onclick="openGiftCardModal()">🎁 GIFT CARD</button>
+    <button class="sys-btn" id="btnColor">🎨 COLOR</button>
+    <button class="sys-btn" id="btnShop">🛒 SHOP</button>
+    <button class="sys-btn" id="btnExportSave">📥 EXPORT</button>
+    <button class="sys-btn" id="btnImportSave">📤 IMPORT</button>
+  </div>
+
+  <!-- ===== RIGHT PANEL: 3 INTERACTIVE FEATURES ===== -->
+  <div class="right-panel">
+
+    <!-- 1. POKÉDEX CARD -->
+    <div class="glass-card" id="pokedexCard">
+      <div class="glass-card-header">📋 POKÉDEX</div>
+      <div class="pokedex-body">
+        <div class="pokedex-row">
+          <div class="pokedex-sprite-wrap">
+            <img id="dexSprite"
+              src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/1.gif"
+              alt="sprite">
+          </div>
+          <div class="pokedex-meta">
+            <div class="pokedex-name" id="dexName">—</div>
+            <div class="pokedex-id" id="dexId">#—</div>
+            <div id="dexTypes"></div>
+          </div>
+        </div>
+        <div class="pokedex-fact" id="dexFact">Select a Pokémon to see its entry.</div>
+      </div>
+    </div>
+
+    <!-- 2. MOOD DIARY -->
+    <div class="glass-card">
+      <div class="glass-card-header">📓 MOOD DIARY</div>
+      <div class="diary-body" id="diaryBody">
+        <div class="diary-empty" id="diaryEmpty">No events yet...</div>
+      </div>
+    </div>
+
+
+    <!-- 4. STAT HISTORY GRAPH -->
+    <div class="glass-card" id="historyCard">
+      <div class="glass-card-header">📈 STAT HISTORY</div>
+      <div style="padding: 10px;">
+        <canvas id="statGraph" width="200" height="80"></canvas>
+      </div>
+    </div>
+    <!-- 5. DAILY MISSIONS -->
+    <div class="glass-card" id="missionsCard">
+      <div class="glass-card-header">🎯 DAILY MISSIONS</div>
+      <div class="missions-body" id="missionsBody" style="padding:10px 16px;">
+        <!-- JS Populated -->
+      </div>
+    </div>
+
+    <!-- 3. PERSONALITY QUIZ -->
+    <div class="glass-card" id="quizCard">
+      <div class="glass-card-header">✨ PERSONALITY</div>
+      <div class="quiz-body" id="quizBody">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ===== POKEMON DATA (INCLUDING UNLOCK THRESHOLDS) =====
+    const POKEMON = [
+      // --- KANTO STARTERS ---
+      { id: '1', name: 'BULBASAUR', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/1.gif', unlock: 0, evolveTo: '2', evolvePts: 50, stats: { hDecay: 3, eDecay: 2.5, fDecay: 4 } },
+      { id: '2', name: 'IVYSAUR', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/2.gif', unlock: 99999, evolveTo: '3', evolvePts: 150, stats: { hDecay: 2.5, eDecay: 2.5, fDecay: 3.5 } },
+      { id: '3', name: 'VENUSAUR', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/3.gif', unlock: 0, stats: { hDecay: 2.5, eDecay: 3, fDecay: 3.5 } },
+
+      { id: '4', name: 'CHARMANDER', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/4.gif', unlock: 0, evolveTo: '5', evolvePts: 50, stats: { hDecay: 3, eDecay: 3, fDecay: 4 } },
+      { id: '5', name: 'CHARMELEON', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/5.gif', unlock: 99999, evolveTo: '6', evolvePts: 150, stats: { hDecay: 2.5, eDecay: 3.5, fDecay: 4.5 } },
+      { id: '6', name: 'CHARIZARD', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/6.gif', unlock: 0, stats: { hDecay: 2, eDecay: 3.5, fDecay: 5.5 } },
+
+      { id: '7', name: 'SQUIRTLE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/7.gif', unlock: 0, evolveTo: '8', evolvePts: 50, stats: { hDecay: 1.5, eDecay: 3, fDecay: 4 } },
+      { id: '8', name: 'WARTORTLE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/8.gif', unlock: 99999, evolveTo: '9', evolvePts: 150, stats: { hDecay: 1.5, eDecay: 3, fDecay: 4.5 } },
+      { id: '9', name: 'BLASTOISE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/9.gif', unlock: 0, stats: { hDecay: 1.5, eDecay: 3, fDecay: 4.5 } },
+
+      // --- JOHTO STARTERS ---
+      { id: '152', name: 'CHIKORITA', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/152.gif', unlock: 0, evolveTo: '153', evolvePts: 50, stats: { hDecay: 3, eDecay: 2, fDecay: 3.5 } },
+      { id: '153', name: 'BAYLEEF', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/153.gif', unlock: 99999, evolveTo: '154', evolvePts: 150, stats: { hDecay: 2.5, eDecay: 2, fDecay: 3 } },
+      { id: '154', name: 'MEGANIUM', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/154.gif', unlock: 0, stats: { hDecay: 2, eDecay: 2.5, fDecay: 2.5 } },
+
+      { id: '155', name: 'CYNDAQUIL', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/155.gif', unlock: 0, evolveTo: '156', evolvePts: 50, stats: { hDecay: 2.5, eDecay: 3.5, fDecay: 4 } },
+      { id: '156', name: 'QUILAVA', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/156.gif', unlock: 99999, evolveTo: '157', evolvePts: 150, stats: { hDecay: 2, eDecay: 3, fDecay: 4.5 } },
+      { id: '157', name: 'TYPHLOSION', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/157.gif', unlock: 0, stats: { hDecay: 1.5, eDecay: 4, fDecay: 5 } },
+
+      { id: '158', name: 'TOTODILE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/158.gif', unlock: 0, evolveTo: '159', evolvePts: 50, stats: { hDecay: 2, eDecay: 2.5, fDecay: 4.5 } },
+      { id: '159', name: 'CROCONAW', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/159.gif', unlock: 99999, evolveTo: '160', evolvePts: 150, stats: { hDecay: 1.5, eDecay: 2.5, fDecay: 4 } },
+      { id: '160', name: 'FERALIGATR', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/160.gif', unlock: 0, stats: { hDecay: 1.5, eDecay: 3, fDecay: 4.5 } },
+
+      // --- HOENN STARTERS ---
+      { id: '252', name: 'TREECKO', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/252.gif', unlock: 0, evolveTo: '253', evolvePts: 50, stats: { hDecay: 3, eDecay: 2, fDecay: 3.5 } },
+      { id: '253', name: 'GROVYLE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/253.gif', unlock: 99999, evolveTo: '254', evolvePts: 150, stats: { hDecay: 2.5, eDecay: 2.5, fDecay: 3.5 } },
+      { id: '254', name: 'SCEPTILE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/254.gif', unlock: 0, stats: { hDecay: 2, eDecay: 3, fDecay: 3.5 } },
+
+      { id: '255', name: 'TORCHIC', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/255.gif', unlock: 0, evolveTo: '256', evolvePts: 50, stats: { hDecay: 2.5, eDecay: 3, fDecay: 4 } },
+      { id: '256', name: 'COMBUSKEN', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/256.gif', unlock: 99999, evolveTo: '257', evolvePts: 150, stats: { hDecay: 2, eDecay: 3.5, fDecay: 4.5 } },
+      { id: '257', name: 'BLAZIKEN', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/257.gif', unlock: 0, stats: { hDecay: 1.5, eDecay: 4, fDecay: 5 } },
+
+      { id: '258', name: 'MUDKIP', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/258.gif', unlock: 0, evolveTo: '259', evolvePts: 50, stats: { hDecay: 2, eDecay: 2.5, fDecay: 4 } },
+      { id: '259', name: 'MARSHTOMP', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/259.gif', unlock: 99999, evolveTo: '260', evolvePts: 150, stats: { hDecay: 1.5, eDecay: 3, fDecay: 4.5 } },
+      { id: '260', name: 'SWAMPERT', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/260.gif', unlock: 0, stats: { hDecay: 1.5, eDecay: 3, fDecay: 4.5 } },
+
+
+      // --- BUG CATCHER ---
+      { id: '10', name: 'CATERPIE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/10.gif', unlock: 0, evolveTo: '11', evolvePts: 30, stats: { hDecay: 3, eDecay: 2, fDecay: 3 } },
+      { id: '11', name: 'METAPOD', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/11.gif', unlock: 99999, evolveTo: '12', evolvePts: 80, stats: { hDecay: 1, eDecay: 1, fDecay: 1 } },
+      { id: '12', name: 'BUTTERFREE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/12.gif', unlock: 99999, stats: { hDecay: 2.5, eDecay: 3, fDecay: 3 } },
+
+      { id: '13', name: 'WEEDLE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/13.gif', unlock: 0, evolveTo: '14', evolvePts: 30, stats: { hDecay: 3, eDecay: 2, fDecay: 3 } },
+      { id: '14', name: 'KAKUNA', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/14.gif', unlock: 99999, evolveTo: '15', evolvePts: 80, stats: { hDecay: 1, eDecay: 1, fDecay: 1 } },
+      { id: '15', name: 'BEEDRILL', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/15.gif', unlock: 99999, stats: { hDecay: 3, eDecay: 3, fDecay: 3 } },
+
+      // --- EARLY ROUTES ---
+      { id: '23', name: 'EKANS', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/23.gif', unlock: 0, evolveTo: '24', evolvePts: 60, stats: { hDecay: 3, eDecay: 3, fDecay: 3 } },
+      { id: '24', name: 'ARBOK', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/24.gif', unlock: 99999, stats: { hDecay: 2.5, eDecay: 3, fDecay: 3.5 } },
+
+      { id: '27', name: 'SANDSHREW', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/27.gif', unlock: 0, evolveTo: '28', evolvePts: 60, stats: { hDecay: 3, eDecay: 3, fDecay: 3 } },
+      { id: '28', name: 'SANDSLASH', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/28.gif', unlock: 99999, stats: { hDecay: 2.5, eDecay: 3, fDecay: 3.5 } },
+
+      // --- EEVEE LINE ---
+      { id: '133', name: 'EEVEE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/133.gif', unlock: 0, evolveTo: ['134', '135', '136'], evolvePts: 100, stats: { hDecay: 3, eDecay: 2.5, fDecay: 3.5 } },
+      { id: '134', name: 'VAPOREON', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/134.gif', unlock: 99999, stats: { hDecay: 2, eDecay: 3, fDecay: 3 } },
+      { id: '135', name: 'JOLTEON', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/135.gif', unlock: 99999, stats: { hDecay: 3, eDecay: 2, fDecay: 3 } },
+      { id: '136', name: 'FLAREON', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/136.gif', unlock: 99999, stats: { hDecay: 2.5, eDecay: 3, fDecay: 4 } },
+
+      // --- RARE / SPECIAL ---
+      { id: '25', name: 'PIKACHU', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif', unlock: 0, stats: { hDecay: 4, eDecay: 1.5, fDecay: 3 } },
+      { id: '39', name: 'JIGGLYPUFF', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/39.gif', unlock: 0, evolveTo: '40', evolvePts: 100, stats: { hDecay: 4, eDecay: 5, fDecay: 2 } },
+      { id: '40', name: 'WIGGLYTUFF', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/40.gif', unlock: 99999, stats: { hDecay: 3, eDecay: 4, fDecay: 2.5 } },
+      { id: '94', name: 'GENGAR', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/94.gif', unlock: 0, stats: { hDecay: 3, eDecay: 3, fDecay: 3 } },
+      { id: '130', name: 'GYARADOS', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/130.gif', unlock: 0, stats: { hDecay: 4, eDecay: 2, fDecay: 5 } },
+      { id: '131', name: 'LAPRAS', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/131.gif', unlock: 0, stats: { hDecay: 2, eDecay: 3, fDecay: 3 } },
+      { id: '132', name: 'DITTO', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/132.gif', unlock: 0, stats: { hDecay: 2, eDecay: 2, fDecay: 2 } },
+      { id: '143', name: 'SNORLAX', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/143.gif', unlock: 0, stats: { hDecay: 2, eDecay: 5.5, fDecay: 4.5 } },
+      { id: '149', name: 'DRAGONITE', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/149.gif', unlock: 0, stats: { hDecay: 3, eDecay: 4, fDecay: 4 } },
+
+      // --- LEGENDARIES ---
+      { id: '150', name: 'MEWTWO', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/150.gif', unlock: 0, stats: { hDecay: 1, eDecay: 2, fDecay: 4 } },
+      { id: '151', name: 'MEW', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/151.gif', unlock: 0, stats: { hDecay: 2, eDecay: 2, fDecay: 2 } },
+      { id: '249', name: 'LUGIA', sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/249.gif', unlock: 0, stats: { hDecay: 1.5, eDecay: 3, fDecay: 3 } },
+    ];
+
+    let audioCtx = null;
+    function initAudio() { if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } }
+
+    function playCry(pokemonId) {
+      const cry = new Audio(`https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${pokemonId}.ogg`);
+      cry.volume = 0.6;
+      cry.play().catch(e => console.log('Cry failed:', e));
+    }
+
+    function playSound(type) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === 'btn') { osc.type = 'square'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.05); gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1); }
+      else if (type === 'feed') { osc.type = 'sine'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(600, now + 0.1); osc.frequency.setValueAtTime(800, now + 0.2); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3); osc.start(now); osc.stop(now + 0.3); }
+      else if (type === 'play') { osc.type = 'square'; osc.frequency.setValueAtTime(600, now); osc.frequency.setValueAtTime(800, now + 0.15); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3); osc.start(now); osc.stop(now + 0.3); }
+      else if (type === 'death') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.setValueAtTime(250, now + 0.2);
+        osc.frequency.setValueAtTime(200, now + 0.4);
+        osc.frequency.setValueAtTime(150, now + 0.6);
+        osc.frequency.setValueAtTime(100, now + 0.8);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.linearRampToValueAtTime(0, now + 1.5);
+        osc.start(now); osc.stop(now + 1.5);
+      }
+      else if (type === 'cure') { osc.type = 'sine'; osc.frequency.setValueAtTime(500, now); osc.frequency.exponentialRampToValueAtTime(1000, now + 0.5); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
+      else if (type === 'win') { osc.type = 'square'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.1); osc.frequency.setValueAtTime(783.99, now + 0.2); osc.frequency.setValueAtTime(1046.50, now + 0.3); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
+      else if (type === 'levelup') { osc.type = 'square'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(554.37, now + 0.1); osc.frequency.setValueAtTime(659.25, now + 0.2); osc.frequency.setValueAtTime(880, now + 0.3); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.6); osc.start(now); osc.stop(now + 0.6); }
+      else if (type === 'evolve') { osc.type = 'square'; osc.frequency.setValueAtTime(200, now); osc.frequency.exponentialRampToValueAtTime(1000, now + 1.5); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 1.5); osc.start(now); osc.stop(now + 1.5); }
+    }
+
+    const FOODS = [
+      { name: 'BERRY', cost: 0, h: 20, hap: 0, e: 0, icon: '🍒', desc: 'FREE (+20H)' },
+      { name: 'POKE PUFF', cost: 10, h: 40, hap: 10, e: 0, icon: '🧁', desc: '10 PTS (+40H)' },
+      { name: 'RARE CANDY', cost: 50, h: 100, hap: 100, e: 100, icon: '🍬', desc: '50 PTS (MAX)' },
+      { name: 'CANCEL', cost: 0, h: 0, hap: 0, e: 0, icon: '❌', desc: 'BACK' }
+    ];
+
+    const BACKGROUNDS = [
+      { id: 'default', name: 'CLASSIC', cost: 0, desc: 'DEFAULT BG' },
+      { id: 'forest', name: 'FOREST', cost: 500, desc: '500 PTS' },
+      { id: 'beach', name: 'BEACH', cost: 500, desc: '500 PTS' },
+      { id: 'cave', name: 'CAVE', cost: 500, desc: '500 PTS' },
+      { id: 'cancel', name: 'CANCEL', cost: 0, desc: 'BACK' }
+    ];
+
+    const SHELL_COLORS = [
+      { main: '#ff7b1c', light: '#ff9c4f', dark: '#d95c00', shadow: '#b34500' }, // Orange
+      { main: '#3b82f6', light: '#60a5fa', dark: '#2563eb', shadow: '#1d4ed8' }, // Blue
+      { main: '#ef4444', light: '#f87171', dark: '#dc2626', shadow: '#b91c1c' }, // Red
+      { main: '#22c55e', light: '#4ade80', dark: '#16a34a', shadow: '#15803d' }, // Green
+      { main: '#a855f7', light: '#c084fc', dark: '#9333ea', shadow: '#7e22ce' }, // Purple
+      { main: '#eab308', light: '#facc15', dark: '#ca8a04', shadow: '#a16207' }, // Yellow
+      { main: '#ec4899', light: '#f472b6', dark: '#db2777', shadow: '#be185d' }, // Pink
+      { main: '#64748b', light: '#94a3b8', dark: '#475569', shadow: '#334155' }, // Gray
+      { main: '#14b8a6', light: '#2dd4bf', dark: '#0d9488', shadow: '#0f766e' }, // Teal
+    ];
+
+    // ===== GAME STATE =====
+    const state = {
+      petName: '', pokemonIndex: 0, activePokemon: null,
+      hunger: 100, happiness: 100, energy: 100,
+      points: localStorage.getItem('classictama_pts') ? parseInt(localStorage.getItem('classictama_pts')) : 0,
+      streak: localStorage.getItem('classictama_streak') ? parseInt(localStorage.getItem('classictama_streak')) : 0,
+      lastInteraction: localStorage.getItem('classictama_lastInt') ? parseInt(localStorage.getItem('classictama_lastInt')) : Date.now(),
+      lastBonusDate: localStorage.getItem('classictama_bonusDate') || '',
+      achievements: JSON.parse(localStorage.getItem('classictama_achievs') || '[]'),
+      bgUnlocked: JSON.parse(localStorage.getItem('classictama_bgs') || '["default"]'),
+      currentBg: localStorage.getItem('classictama_bg') || 'default',
+
+      inventory: JSON.parse(localStorage.getItem('classictama_inv') || '{"berry":5,"pokepuff":2,"potion":1,"rarecandy":0}'),
+      missions: JSON.parse(localStorage.getItem('classictama_missions') || 'null'),
+      statHistory: { h: [], hap: [], e: [] },
+      foodMenuIdx: 0, shopMenuIdx: 0,
+      isAlive: true, deathTimer: 0, isBusy: false, isSick: false, sickTicks: 0, cures: 0, level: 1,
+      braveUsed: localStorage.getItem('classictama_brave') === 'true',
+      shellColorIdx: localStorage.getItem('classictama_shellColor') ? parseInt(localStorage.getItem('classictama_shellColor')) : 0
+    };
+
+
+    const $ = id => document.getElementById(id);
+    const petStage = $('petStage'), petImg = $('petImg');
+
+    function clamp(val) { return Math.max(0, Math.min(100, val)); }
+
+    function applyShellColor() {
+      const c = SHELL_COLORS[state.shellColorIdx] || SHELL_COLORS[0];
+      document.documentElement.style.setProperty('--shell-main', c.main);
+      document.documentElement.style.setProperty('--shell-light', c.light);
+      document.documentElement.style.setProperty('--shell-dark', c.dark);
+      document.documentElement.style.setProperty('--shell-shadow', c.shadow);
+    }
+    applyShellColor();
+
+    function updateFoodMenu() {
+      const f = FOODS[state.foodMenuIdx];
+      $('foodItemName').textContent = f.icon + ' ' + f.name;
+      $('foodItemDesc').textContent = f.desc;
+    }
+
+    function updateShopMenu() {
+      const b = BACKGROUNDS[state.shopMenuIdx];
+      $('shopItemName').textContent = b.name;
+      if (b.id === 'cancel') {
+        $('shopItemDesc').textContent = "BACK";
+      } else if (state.bgUnlocked.includes(b.id)) {
+        $('shopItemDesc').textContent = state.currentBg === b.id ? "EQUIPPED" : "UNLOCKED (B: EQUIP)";
+      } else {
+        $('shopItemDesc').textContent = "COST: " + b.cost + " PTS";
+      }
+    }
+
+    function updateUI() {
+      if (!state.isAlive) return;
+
+      if (state.currentBg === 'forest') $('screen').style.backgroundImage = 'url("https://www.transparenttextures.com/patterns/cubes.png")';
+      else if (state.currentBg === 'beach') $('screen').style.backgroundImage = 'url("https://www.transparenttextures.com/patterns/sand.png")';
+      else if (state.currentBg === 'cave') $('screen').style.backgroundImage = 'url("https://www.transparenttextures.com/patterns/crissxcross.png")';
+      else $('screen').style.backgroundImage = 'none';
+
+      $('hungerBar').style.width = state.hunger + '%';
+      $('happinessBar').style.width = state.happiness + '%';
+      $('energyBar').style.width = state.energy + '%';
+
+      // Warnings & Shake
+      const isLow = (v) => v < 20;
+      $('warnHunger').textContent = state.hunger <= 0 ? '💀' : (isLow(state.hunger) ? '⚠️' : '');
+      $('warnHappiness').textContent = state.happiness <= 0 ? '💀' : (isLow(state.happiness) ? '⚠️' : '');
+      $('warnEnergy').textContent = state.energy <= 0 ? '💀' : (isLow(state.energy) ? '⚠️' : '');
+
+      if (isLow(state.hunger) || isLow(state.happiness) || isLow(state.energy)) {
+        document.querySelector('.tamagotchi-egg').classList.add('egg-shake');
+      } else {
+        document.querySelector('.tamagotchi-egg').classList.remove('egg-shake');
+      }
+
+      // Mood
+      if (state.isSick) { $('moodIcon').textContent = '🤢'; petImg.className = 'pet-img pet-sick'; }
+      else if (state.hunger < 30 || state.happiness < 30 || state.energy < 30) { $('moodIcon').textContent = '😢'; petImg.className = 'pet-img pet-sad'; }
+      else if (state.hunger > 80 && state.happiness > 80 && state.energy > 80) { $('moodIcon').textContent = '😄'; petImg.className = 'pet-img'; }
+      else { $('moodIcon').textContent = '😐'; petImg.className = 'pet-img'; }
+
+      $('lvlValue').textContent = state.level;
+      $('streakValue').textContent = '🔥' + state.streak;
+
+      $('cureBtnWrapper').classList.toggle('active', state.isSick);
+      checkAchievements();
+    }
+
+    function checkAchievements() {
+      const a = state.achievements;
+      if (state.streak >= 7 && !a.includes('streak')) a.push('streak');
+      if (state.level >= 100 && !a.includes('level100')) a.push('level100');
+      if (state.points >= 10000 && !a.includes('legendary')) a.push('legendary');
+      if (state.cures >= 3 && !a.includes('survivor')) a.push('survivor');
+      localStorage.setItem('classictama_achievs', JSON.stringify(a));
+      a.forEach(id => { const el = $('badge-' + id); if (el) el.classList.add('unlocked'); });
+    }
+
+    function spawnLcdParticles(emojiArray, amount) {
+      for (let i = 0; i < amount; i++) {
+        const p = document.createElement('div');
+        p.className = 'lcd-particle';
+        p.textContent = emojiArray[Math.floor(Math.random() * emojiArray.length)];
+        p.style.left = (30 + Math.random() * 40) + '%';
+        p.style.bottom = '20px';
+        p.style.animationDelay = (i * 0.1) + 's';
+        petStage.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    }
+
+    function showPopup(msg) {
+      const p = document.createElement('div'); p.className = 'msg-popup msg-anim'; p.textContent = msg;
+      petStage.appendChild(p); setTimeout(() => p.remove(), 1200);
+    }
+
+    function checkEvolution() {
+      if (state.activePokemon && state.activePokemon.evolveTo && state.points >= state.activePokemon.evolvePts) {
+        let evId = state.activePokemon.evolveTo;
+        if (Array.isArray(evId)) {
+          evId = evId[Math.floor(Math.random() * evId.length)];
+        }
+        const nextPoke = POKEMON.find(p => p.id === evId);
+        if (nextPoke) {
+          playSound('evolve');
+          $('screen').classList.add('flash-win');
+          setTimeout(() => {
+            state.activePokemon = nextPoke;
+            petImg.src = nextPoke.sprite;
+            showPopup('EVOLVED!');
+            playCry(nextPoke.id);
+            playCry(nextPoke.id);
+            $('screen').classList.remove('flash-win');
+          }, 500);
+        }
+      }
+    }
+
+    function addPoints(amount) {
+      if (amount > 0 && state.personality === 'Scholar') {
+        amount = Math.ceil(amount * 1.15);
+      }
+      state.points += amount;
+      localStorage.setItem('classictama_pts', state.points);
+
+      const newLevel = Math.min(100, Math.floor(state.points / 25) + 1);
+      if (newLevel > state.level) {
+        state.level = newLevel;
+        playSound('levelup');
+        showPopup('LEVEL UP!');
+      }
+      checkEvolution();
+      updateUI();
+    }
+
+    function registerInteraction() {
+      initAudio();
+      const now = Date.now();
+      const msPassed = now - state.lastInteraction;
+
+      // Daily Bonus Check
+      const todayStr = new Date().toDateString();
+      if (state.lastBonusDate !== todayStr) {
+        state.lastBonusDate = todayStr;
+        localStorage.setItem('classictama_bonusDate', todayStr);
+        showPopup('📅 DAILY BONUS!');
+        addPoints(50);
+      }
+
+      state.lastInteraction = Date.now();
+      localStorage.setItem('classictama_lastInt', state.lastInteraction);
+
+      if (msPassed > (4 * 60 * 60 * 1000)) {
+        state.streak++;
+        localStorage.setItem('classictama_streak', state.streak);
+
+      }
+    }
+
+    // A. FEED
+    const origFeed = () => {
+      if (!state.isAlive || state.isBusy || state.hunger >= 100) return;
+      state.isBusy = true; registerInteraction();
+      playSound('feed');
+
+      let fill = state.activePokemon.name === 'SNORLAX' ? 40 : 25;
+      if (state.personality === 'Glutton') fill = Math.ceil(fill * 1.1);
+      state.hunger = clamp(state.hunger + fill);
+      state.energy = clamp(state.energy - 3);
+
+      petStage.classList.add('anim-eat');
+      spawnLcdParticles(['🍖', '🐟', '🍉'], 3);
+      addPoints(5);
+      updateUI();
+      setTimeout(() => { petStage.classList.remove('anim-eat'); state.isBusy = false; updateUI(); }, 1200);
+    };
+
+    // B. PLAY -> MINIGAME
+    let minigameInt = null;
+    let minigamePos = 0;
+    let minigameDir = 1;
+
+    const origPlay = () => {
+      if (!state.isAlive || state.isBusy || state.energy < 10) return;
+
+      if ($('lcdMinigame').classList.contains('active')) {
+        // Stop minigame
+        clearInterval(minigameInt);
+        state.isBusy = true;
+        const dist = Math.abs(minigamePos - 60);
+        $('lcdMinigame').classList.remove('active');
+
+        let hVal = 0, pts = 0;
+        if (dist < 5) {
+          playSound('win'); showPopup('PERFECT!');
+          hVal = 40; pts = 50; state.happiness = 100;
+          if (Math.random() < 0.1) {
+            setTimeout(() => {
+              $('screen').classList.add('flash-win');
+              addPoints(500); spawnLcdParticles(['⭐', '⭐', '⭐'], 10);
+              setTimeout(() => $('screen').classList.remove('flash-win'), 1500);
+            }, 1000);
+          }
+        } else if (dist < 20) {
+          playSound('play'); showPopup('GOOD');
+          hVal = 20; pts = 20;
+        } else {
+          playSound('sick'); showPopup('MISS');
+          hVal = 5; pts = 0;
+        }
+
+        if (state.personality === 'Wild') hVal += 10;
+        state.happiness = clamp(state.happiness + hVal);
+        state.energy = clamp(state.energy - 10);
+        state.hunger = clamp(state.hunger - 8);
+        petStage.classList.add('anim-play');
+        addPoints(pts); updateUI(); updateMission('play');
+
+        setTimeout(() => { petStage.classList.remove('anim-play'); state.isBusy = false; }, 1200);
+        return;
+      }
+
+      // Start minigame
+      registerInteraction();
+      $('lcdMinigame').classList.add('active');
+      minigamePos = 0; minigameDir = 1;
+
+      minigameInt = setInterval(() => {
+        minigamePos += minigameDir * 4;
+        if (minigamePos > 116) { minigamePos = 116; minigameDir = -1; }
+        if (minigamePos < 0) { minigamePos = 0; minigameDir = 1; }
+        $('minigameCursor').style.left = minigamePos + 'px';
+      }, 30);
+    };
+
+    // C. REST
+    const origSleep = () => {
+      if (!state.isAlive || state.isBusy) return;
+      state.isBusy = true; registerInteraction();
+      playSound('play');
+
+      let eVal = 35, time = 2000;
+      if (state.activePokemon.name === 'SNORLAX') { eVal = 100; time = 3500; }
+
+      state.energy = clamp(state.energy + eVal);
+      state.hunger = clamp(state.hunger - 5);
+      petStage.classList.add('anim-sleep');
+
+      const zzzInt = setInterval(() => {
+        const p = document.createElement('div'); p.className = 'lcd-zzz'; p.textContent = 'z';
+        p.style.right = (10 + Math.random() * 20) + '%'; p.style.top = (20 + Math.random() * 20) + '%';
+        petStage.appendChild(p); setTimeout(() => p.remove(), 1500);
+        addPoints(1);
+      }, 500);
+
+      updateUI();
+      setTimeout(() => { clearInterval(zzzInt); petStage.classList.remove('anim-sleep'); state.isBusy = false; updateUI(); }, time);
+    };
+
+    // D. CURE
+    $('btnCure').onclick = () => {
+      if (!state.isSick || !state.isAlive || state.isBusy) return;
+
+      let cost = 50;
+      if (state.personality === 'Timid') cost = 0;
+
+      if (state.points >= cost) {
+        addPoints(-cost);
+        state.isSick = false;
+        state.sickTicks = 0;
+        state.cures++;
+        playSound('cure');
+        showPopup('HEALED!');
+        spawnLcdParticles(['✨', '💊', '♥'], 5);
+        updateUI();
+      } else {
+        showPopup('NEED PTS!');
+        playSound('sick');
+      }
+    };
+
+    // DEV +24H SKIP
+    $('devFF').onclick = () => {
+      state.lastInteraction -= (25 * 60 * 60 * 1000); // subtract 25 hours
+      localStorage.setItem('classictama_lastInt', state.lastInteraction);
+    };
+
+    function checkEnv() {
+      const h = new Date().getHours(); const isDay = h >= 6 && h < 18;
+      $('nightOverlay').style.display = isDay ? 'none' : 'block';
+      return isDay;
+    }
+
+    function initWeather() {
+      const isDay = checkEnv();
+      $('lcdWeather').innerHTML = isDay ? '☀️' : '🌙';
+      $('lcdRainContainer').innerHTML = '';
+      $('screen').classList.remove('flash-lightning');
+
+      const r = Math.random();
+      if (r < 0.25) {
+        for (let i = 0; i < 10; i++) {
+          const drop = document.createElement('div'); drop.className = 'rain-drop';
+          drop.style.left = (Math.random() * 100) + '%';
+          drop.style.animationDuration = (0.5 + Math.random() * 0.5) + 's';
+          drop.style.animationDelay = Math.random() + 's';
+          $('lcdRainContainer').appendChild(drop);
+        }
+        if (r < 0.05) $('screen').classList.add('flash-lightning');
+      }
+    }
+
+    // GAME LOOP + STREAK TRACKER
+    setInterval(() => {
+      if (!state.isAlive || !state.activePokemon || state.isBusy) return;
+      const isDay = checkEnv();
+      const st = state.activePokemon.stats;
+
+      const msPassed = Date.now() - state.lastInteraction;
+      if (msPassed > (24 * 60 * 60 * 1000)) {
+        killPet("STREAK BROKE", "LOST🔥"); return;
+      }
+
+      let eD = st.eDecay, fD = st.fDecay;
+      if (state.activePokemon.name === 'GENGAR') eD = isDay ? 6 : 0.5;
+      else if (state.activePokemon.name === 'BULBASAUR') fD = isDay ? 1 : 5;
+
+      let hD = st.hDecay;
+
+      // Sickness trigger
+      if (state.hunger <= 0) {
+        state.sickTicks++;
+        if (state.sickTicks >= 2 && !state.isSick) {
+          if (state.personality === 'Brave' && !state.braveUsed) {
+            state.sickTicks = 0;
+            state.hunger = 20;
+            state.braveUsed = true;
+            localStorage.setItem('classictama_brave', 'true');
+            showPopup('BRAVED IT!');
+            playSound('cure');
+          } else {
+            state.isSick = true; playSound('sick'); showPopup('SICK!');
+          }
+        }
+      }
+
+      if (state.isSick) { eD *= 2; fD *= 2; hD *= 2; }
+
+      if (state.personality === 'Lazy') eD *= 0.8;
+      if (state.personality === 'Cheerful') hD *= 0.8;
+
+      state.hunger = clamp(state.hunger - fD);
+      state.happiness = clamp(state.happiness - hD);
+      state.energy = clamp(state.energy - eD);
+
+      if (state.hunger > 80 && state.happiness > 80 && state.energy > 80) state.points += 1;
+
+      if (state.hunger <= 0 && state.happiness <= 0 && state.energy <= 0) {
+        state.deathTimer++;
+        if (state.deathTimer >= 3) killPet("STARVED", "✝");
+      } else { state.deathTimer = 0; }
+
+      updateUI();
+      updateStatHistory();
+    }, 5000);
+
+    function killPet(reasonText, icon) {
+      state.isAlive = false;
+      playSound('death');
+      petImg.className = 'pet-img anim-dead';
+      $('deadPetName').textContent = state.petName;
+      $('deathReason').textContent = reasonText;
+      $('deathIcon').textContent = icon;
+      $('finalScore').textContent = state.points;
+
+      // Leaderboard
+      let lb = JSON.parse(localStorage.getItem('classictama_lb') || '[]');
+      lb.push({ name: state.petName, score: state.points, streak: state.streak });
+      lb.sort((a, b) => b.score - a.score);
+      lb = lb.slice(0, 5);
+      localStorage.setItem('classictama_lb', JSON.stringify(lb));
+
+      $('leaderboardList').innerHTML = lb.map((entry, i) =>
+        `<div class="leaderboard-item"><span>${i + 1}. ${entry.name.substring(0, 8)}</span> <span>${entry.score} PTS | 🔥${entry.streak}</span></div>`
+      ).join('');
+
+      localStorage.setItem('classictama_pts', 0);
+      localStorage.setItem('classictama_streak', 0);
+
+      setTimeout(() => $('lcdDeath').classList.add('active'), 1200);
+    }
+
+
+    function getStarters() {
+      const targets = new Set();
+      POKEMON.forEach(p => {
+        if (p.evolveTo) {
+          if (Array.isArray(p.evolveTo)) p.evolveTo.forEach(t => targets.add(t));
+          else targets.add(p.evolveTo);
+        }
+      });
+      return POKEMON.filter(p => !targets.has(p.id));
+    }
+    // ===== SELECTION MENU & TRADING =====
+
+
+    function updateMenu() {
+      const starters = getStarters();
+      if (state.pokemonIndex >= starters.length) state.pokemonIndex = 0;
+      const p = starters[state.pokemonIndex];
+      $('selectorImg').src = p.sprite;
+
+      if (state.points < p.unlock) {
+        $('selectorImg').classList.add('locked-sprite');
+        $('lockStatus').textContent = `LOCKED (${p.unlock} PTS)`;
+        $('nameInput').placeholder = "LOCKED";
+        $('nameInput').disabled = true;
+      } else {
+        $('selectorImg').classList.remove('locked-sprite');
+        $('lockStatus').textContent = "(A:◀  B:OK  C:▶)";
+        $('nameInput').disabled = false;
+        $('nameInput').placeholder = p.name;
+
+        // Export logic: Show trade code if empty
+        const tradeCodeStr = btoa(`${p.id}|${state.points}|${state.streak}`);
+        $('nameInput').value = ""; // Clear so they can see placeholder or type
+      }
+    }
+
+    function checkTradeCode(input) {
+      if (!input || input.length < 5) return null;
+      try {
+        const decoded = atob(input);
+        const parts = decoded.split('|');
+        if (parts.length === 3) return { id: parts[0], pts: parseInt(parts[1]), streak: parseInt(parts[2]) };
+      } catch (e) { return null; }
+      return null;
+    }
+
+    function bootSequence() {
+      const starters = getStarters();
+      let p = starters[state.pokemonIndex];
+      if (state.points < p.unlock) return; // Locked
+
+      let inputVal = $('nameInput').value.trim();
+      let tradeData = checkTradeCode(inputVal);
+
+      if (tradeData) {
+        // Successful Trade Import
+        state.points = tradeData.pts;
+        state.streak = tradeData.streak;
+        state.petName = "GIFTED PET";
+        const tradePoke = POKEMON.find(poke => poke.id === tradeData.id);
+        if (tradePoke) p = tradePoke;
+      } else {
+        state.petName = inputVal.toUpperCase() || p.name;
+      }
+
+      state.activePokemon = p;
+      playCry(p.id);
+      playCry(p.id);
+      $('petNameText').textContent = state.petName;
+      petImg.src = p.sprite;
+
+      state.hunger = 100; state.happiness = 100; state.energy = 100;
+      state.isAlive = true; state.deathTimer = 0; state.isBusy = false;
+      state.lastInteraction = Date.now();
+
+      state.braveUsed = false;
+      localStorage.removeItem('classictama_brave');
+
+      petImg.className = 'pet-img';
+      $('lcdSelection').classList.remove('active');
+      $('lcdDeath').classList.remove('active');
+      initAudio();
+      initWeather();
+      checkEnv();
+      updateUI();
+    }
+
+    // Hardware buttons mappings
+    $('btnFeed').onclick = (e) => {
+      initAudio(); playSound('btn');
+      if ($('lcdDeath').classList.contains('active')) return;
+      if ($('lcdSelection').classList.contains('active')) {
+        const s = getStarters(); state.pokemonIndex = (state.pokemonIndex - 1 + s.length) % s.length; updateMenu();
+      } else if ($('lcdFoodMenu').classList.contains('active')) {
+        state.foodMenuIdx = (state.foodMenuIdx - 1 + FOODS.length) % FOODS.length; updateFoodMenu();
+      } else if ($('lcdShopMenu').classList.contains('active')) {
+        state.shopMenuIdx = (state.shopMenuIdx - 1 + BACKGROUNDS.length) % BACKGROUNDS.length; updateShopMenu();
+      } else {
+        if (state.isBusy) return;
+        state.foodMenuIdx = 0; $('lcdFoodMenu').classList.add('active'); updateFoodMenu();
+      }
+    };
+
+    $('btnPlay').onclick = (e) => {
+      initAudio(); playSound('btn');
+      if ($('lcdDeath').classList.contains('active')) {
+        $('lcdDeath').classList.remove('active');
+        $('lcdSelection').classList.add('active');
+        state.points = 0; state.streak = 0; updateMenu();
+      }
+      else if ($('lcdSelection').classList.contains('active')) {
+        bootSequence();
+      } else if ($('lcdFoodMenu').classList.contains('active')) {
+        const f = FOODS[state.foodMenuIdx];
+        $('lcdFoodMenu').classList.remove('active');
+        if (f.name === 'CANCEL') return;
+        if (state.points < f.cost) { playSound('sick'); showPopup('NEED PTS!'); return; }
+        state.isBusy = true; registerInteraction(); playSound('feed');
+        addPoints(-f.cost);
+        let hGain = f.h;
+        if (state.personality === 'Glutton') hGain = Math.ceil(hGain * 1.1);
+        state.hunger = clamp(state.hunger + hGain);
+        state.happiness = clamp(state.happiness + f.hap);
+        state.energy = clamp(state.energy + f.e);
+        petStage.classList.add('anim-eat');
+        spawnLcdParticles(['🍖', '🐟', f.icon], 3); updateUI();
+        setTimeout(() => { petStage.classList.remove('anim-eat'); state.isBusy = false; updateUI(); }, 1200);
+      } else if ($('lcdShopMenu').classList.contains('active')) {
+        const b = BACKGROUNDS[state.shopMenuIdx];
+        if (b.id === 'cancel') {
+          $('lcdShopMenu').classList.remove('active'); return;
+        }
+        if (!state.bgUnlocked.includes(b.id)) {
+          if (state.points >= b.cost) {
+            addPoints(-b.cost); state.bgUnlocked.push(b.id);
+            localStorage.setItem('classictama_bgs', JSON.stringify(state.bgUnlocked));
+            playSound('win'); showPopup('UNLOCKED!');
+          } else {
+            playSound('sick'); showPopup('NEED PTS!'); return;
+          }
+        }
+        if (state.bgUnlocked.includes(b.id)) {
+          state.currentBg = b.id; localStorage.setItem('classictama_bg', b.id);
+          updateUI(); playSound('play'); showPopup('EQUIPPED');
+        }
+        updateShopMenu();
+      } else { origPlay(e); }
+    };
+
+    $('btnSleep').onclick = (e) => {
+      initAudio(); playSound('btn');
+      if ($('lcdDeath').classList.contains('active')) return;
+      if ($('lcdSelection').classList.contains('active')) {
+        const s = getStarters(); state.pokemonIndex = (state.pokemonIndex + 1) % s.length; updateMenu();
+      } else if ($('lcdFoodMenu').classList.contains('active')) {
+        state.foodMenuIdx = (state.foodMenuIdx + 1) % FOODS.length; updateFoodMenu();
+      } else if ($('lcdShopMenu').classList.contains('active')) {
+        state.shopMenuIdx = (state.shopMenuIdx + 1) % BACKGROUNDS.length; updateShopMenu();
+      } else { origSleep(e); }
+    };
+
+    $('btnSwitch').onclick = () => {
+      initAudio(); playSound('btn');
+      if (state.isBusy) return;
+      if ($('lcdFoodMenu').classList.contains('active')) { $('lcdFoodMenu').classList.remove('active'); return; }
+      if ($('lcdShopMenu').classList.contains('active')) { $('lcdShopMenu').classList.remove('active'); return; }
+      $('nameInput').value = state.petName;
+      $('lcdSelection').classList.add('active');
+      updateMenu();
+    };
+
+    $('btnColor').onclick = () => {
+      initAudio();
+      state.shellColorIdx = (state.shellColorIdx + 1) % SHELL_COLORS.length;
+      localStorage.setItem('classictama_shellColor', state.shellColorIdx);
+      applyShellColor();
+      playSound('btn');
+    };
+
+    $('btnShop').onclick = () => {
+      if (state.isBusy || !state.isAlive) return;
+      state.shopMenuIdx = 0; $('lcdShopMenu').classList.add('active'); updateShopMenu();
+    };
+
+    $('btnExportSave').onclick = () => {
+      if (!state.activePokemon) { alert("Please start a game first!"); return; }
+      const bgs = JSON.stringify(state.bgUnlocked);
+      const str = `${state.activePokemon.id}|${state.points}|${state.streak}|${bgs}|${state.currentBg}`;
+      const code = btoa(str);
+      navigator.clipboard.writeText(code).then(() => {
+        alert("Save Code copied to clipboard!\n" + code);
+      }).catch(err => alert("Copy manually:\n" + code));
+    };
+
+    $('btnImportSave').onclick = () => {
+      const input = prompt("Paste your Save Code:");
+      if (!input) return;
+      try {
+        const decoded = atob(input);
+        const parts = decoded.split('|');
+        if (parts.length >= 3) {
+          state.points = parseInt(parts[1]); state.streak = parseInt(parts[2]);
+          localStorage.setItem('classictama_pts', state.points); localStorage.setItem('classictama_streak', state.streak);
+          if (parts[3]) { state.bgUnlocked = JSON.parse(parts[3]); localStorage.setItem('classictama_bgs', parts[3]); }
+          if (parts[4]) { state.currentBg = parts[4]; localStorage.setItem('classictama_bg', parts[4]); }
+          alert("Save loaded! Select your Pokémon again.");
+          location.reload();
+        }
+      } catch (e) { alert("Invalid Save Code!"); }
+    };
+
+    $('manualToggle').onclick = () => {
+      $('manualPanel').classList.toggle('collapsed');
+    };
+
+    updateMenu();
+    $('lcdSelection').classList.add('active');
+
+    // ===========================
+    // FEATURE 1: POKÉDEX CARD
+    // ===========================
+    const DEX_DATA = {
+      '1': { types: ['Grass', 'Poison'], color: ['#4CAF50', '#9C27B0'], fact: 'The seed on its back grows by drawing energy from sunlight. It loves to bask.' },
+      '2': { types: ['Grass', 'Poison'], color: ['#4CAF50', '#9C27B0'], fact: 'When the bud on its back starts to swell, a sweet aroma wafts to indicate evolution.' },
+      '3': { types: ['Grass', 'Poison'], color: ['#4CAF50', '#9C27B0'], fact: 'Its plant blooms when it absorbs solar energy. It stays on the move to seek sunlight.' },
+      '4': { types: ['Fire'], color: ['#FF5722'], fact: 'The flame on its tail indicates its mood — it flickers when happy and blazes when angry.' },
+      '5': { types: ['Fire'], color: ['#FF5722'], fact: 'Very territorial. It shows its toughness by climbing sheer cliffs.' },
+      '6': { types: ['Fire', 'Flying'], color: ['#FF5722', '#64B5F6'], fact: 'Spits fire hot enough to melt boulders. Known to cause forest fires unintentionally.' },
+      '7': { types: ['Water'], color: ['#2196F3'], fact: 'After birth, it retreats into its shell. It squirts water at enemies from the grooves on its shell.' },
+      '8': { types: ['Water'], color: ['#2196F3'], fact: 'When tapped, its tail leaves a distinctive trace. It is more agile than it looks.' },
+      '9': { types: ['Water'], color: ['#2196F3'], fact: 'A brutal Pokémon with pressurized water jets on its shell. It deliberately aims for weak spots.' },
+      '25': { types: ['Electric'], color: ['#FFC107'], fact: 'Occasionally it shoots lightning bolts. It stores electricity in the electric sacs on its cheeks.' },
+      '39': { types: ['Normal', 'Fairy'], color: ['#A9A9A9', '#F06292'], fact: 'Loves to sing. Heard singing lullabies in quiet neighborhoods. Its voice can put anyone to sleep.' },
+      '40': { types: ['Normal', 'Fairy'], color: ['#A9A9A9', '#F06292'], fact: 'The body is soft and rubbery. When angered, it will suck in air and inflate itself to an enormous size.' },
+      '94': { types: ['Ghost', 'Poison'], color: ['#7B1FA2', '#9C27B0'], fact: 'Gaseous and ever shifting. Rumored to be formed from the souls of those lost in darkness.' },
+      '129': { types: ['Water'], color: ['#2196F3'], fact: 'Widely considered to be one of the most pathetic Pokémon ever. It can only splash around.' },
+      '130': { types: ['Water', 'Flying'], color: ['#2196F3', '#64B5F6'], fact: 'An extremely vicious and violently savage Pokémon. Rampages around in a furious state.' },
+
+      '10': { types: ['Bug'], color: ['#8BC34A'], fact: 'Its short feet are tipped with suction pads that enable it to tirelessly climb slopes and walls.' },
+      '11': { types: ['Bug'], color: ['#8BC34A'], fact: 'This Pokémon is vulnerable to attack while its shell is soft, exposing its weak and tender body.' },
+      '12': { types: ['Bug', 'Flying'], color: ['#8BC34A', '#64B5F6'], fact: 'In battle, it flaps its wings at high speed to release highly toxic dust into the air.' },
+      '13': { types: ['Bug', 'Poison'], color: ['#8BC34A', '#9C27B0'], fact: 'Often found in forests, eating leaves. It has a sharp venomous stinger on its head.' },
+      '14': { types: ['Bug', 'Poison'], color: ['#8BC34A', '#9C27B0'], fact: 'Almost incapable of moving, this Pokémon can only harden its shell to protect itself from predators.' },
+      '15': { types: ['Bug', 'Poison'], color: ['#8BC34A', '#9C27B0'], fact: 'Flies at high speed and attacks using its large venomous stingers on its forelegs and tail.' },
+      '23': { types: ['Poison'], color: ['#9C27B0'], fact: 'Moves silently and stealthily. Eats the eggs of birds, such as Pidgey and Spearow, whole.' },
+      '24': { types: ['Poison'], color: ['#9C27B0'], fact: 'It is rumored that the ferocious warning markings on its belly differ from area to area.' },
+      '27': { types: ['Ground'], color: ['#FFC107'], fact: 'Burrows deep underground in arid locations far from water. It only emerges to hunt for food.' },
+      '28': { types: ['Ground'], color: ['#FFC107'], fact: 'Curls up into a spiky ball when threatened. It can roll while curled up to attack or escape.' },
+      '133': { types: ['Normal'], color: ['#A9A9A9'], fact: 'Its genetic code is irregular. It can evolve into many different Pokémon depending on stimuli.' },
+      '134': { types: ['Water'], color: ['#2196F3'], fact: 'Once it has absorbed water, the crystal clear liquid in its body shimmers beautifully.' },
+      '135': { types: ['Electric'], color: ['#FFC107'], fact: 'It concentrates its unique electrical charge within its fur, enabling it to move in a flash.' },
+      '136': { types: ['Fire'], color: ['#FF5722'], fact: 'It has a fluffy fur coat to protect itself from heat. It loves to warm up by a fire.' },
+      '143': { types: ['Normal'], color: ['#A9A9A9'], fact: 'This thing has a carefree nature. It becomes furious if you disturb its sleep.' },
+      '150': { types: ['Psychic'], color: ['#E91E63'], fact: 'A Pokémon created by recombining genes. It is the most powerful Pokémon ever discovered.' },
+      '151': { types: ['Psychic'], color: ['#E91E63'], fact: 'So rare it is still said to be a mirage by many experts. Only a few people have seen it.' },
+      '152': { types: ['Grass'], color: ['#4CAF50'], fact: 'A sweet fragrance gently wafts from the leaf on its head. It is docile and loves nature.' },
+      '153': { types: ['Grass'], color: ['#4CAF50'], fact: 'Its neck is so flexible it can see behind it by moving just its neck — a 360° view.' },
+      '154': { types: ['Grass'], color: ['#4CAF50'], fact: 'Its petals are highly resilient. When someone is hurt it heals them with the scent from its flowers.' },
+      '155': { types: ['Fire'], color: ['#FF5722'], fact: 'Timid by nature, it cloaks itself in fire as its shy form of self-expression.' },
+      '156': { types: ['Fire'], color: ['#FF5722'], fact: 'The hotter the environment, the more it pumps itself up. Very passionate in battle.' },
+      '157': { types: ['Fire'], color: ['#FF5722'], fact: 'An intense Pokémon that moves fast and leaves scorched earth in its path.' },
+      '158': { types: ['Water'], color: ['#2196F3'], fact: 'Loves to chomp things. It will gnaw at anything in sight with large, powerful jaws.' },
+      '159': { types: ['Water'], color: ['#2196F3'], fact: 'When it bites with its massive and powerful jaws, it shakes its head and savagely tears things up.' },
+      '160': { types: ['Water'], color: ['#2196F3'], fact: 'Despite its bulky body, it moves with grace and speed. Its hide is tougher than steel.' },
+      '252': { types: ['Grass'], color: ['#4CAF50'], fact: 'It lives in trees and can leap great distances. Its slender limbs allow for fast dashes.' },
+      '253': { types: ['Grass'], color: ['#4CAF50'], fact: 'The fronds on its wrists can predict the weather. Rain comes when they droop.' },
+      '254': { types: ['Grass'], color: ['#4CAF50'], fact: 'It can leap from tree to tree in the forest, its giant leaf blade shining in the sunlight.' },
+      '255': { types: ['Fire'], color: ['#FF5722'], fact: 'A tender little Pokémon. It snuggles up close to its friends and family on chilly nights.' },
+      '256': { types: ['Fire', 'Fighting'], color: ['#FF5722', '#E91E63'], fact: 'Its fighting kicks are stronger with its lower limbs. It can kick with great force.' },
+      '257': { types: ['Fire', 'Fighting'], color: ['#FF5722', '#E91E63'], fact: 'A must-see fighter. Its powerful legs and fire-coated kick can shatter any block.' },
+      '258': { types: ['Water', 'Ground'], color: ['#2196F3', '#8BC34A'], fact: 'A Pokémon that lives on land and in water. It is adept at using its fins to walk on land.' },
+      '259': { types: ['Water', 'Ground'], color: ['#2196F3', '#8BC34A'], fact: 'It became able to live on land by developing limbs. However, it still prefers the water.' },
+      '260': { types: ['Water', 'Ground'], color: ['#2196F3', '#8BC34A'], fact: 'It has enough power to overwhelm a large boulder. It can move through any terrain easily.' },
+    };
+
+    function updateDex() {
+      if (!state.activePokemon) return;
+      const p = state.activePokemon;
+      const data = DEX_DATA[p.id] || { types: ['???'], color: ['#888'], fact: 'No entry found in the Pokédex.' };
+      document.getElementById('dexSprite').src = p.sprite;
+      document.getElementById('dexName').textContent = p.name;
+      document.getElementById('dexId').textContent = '#' + String(p.id).padStart(3, '0');
+      document.getElementById('dexTypes').innerHTML = data.types.map((t, i) =>
+        `<span class="type-badge" style="background:${data.color[i]}22;border:1px solid ${data.color[i]}55;color:${data.color[i]}">${t}</span>`
+      ).join('');
+      document.getElementById('dexFact').textContent = '"' + data.fact + '"';
+    }
+
+    const _origUpdateUI = updateUI;
+    updateUI = function () {
+      _origUpdateUI();
+      updateDex();
+    };
+
+    // ===========================
+    // FEATURE 2: MOOD DIARY
+    // ===========================
+    const diaryLog = [];
+    const MAX_DIARY = 25;
+
+    function addDiaryEntry(emoji, text) {
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      diaryLog.unshift({ time: timeStr, emoji, text });
+      if (diaryLog.length > MAX_DIARY) diaryLog.pop();
+      renderDiary();
+    }
+
+    function renderDiary() {
+      const body = document.getElementById('diaryBody');
+      if (diaryLog.length === 0) {
+        body.innerHTML = '<div class="diary-empty" id="diaryEmpty">No events yet...</div>';
+        return;
+      }
+      body.innerHTML = diaryLog.map((e, i) =>
+        `<div class="diary-entry" style="${i === 0 ? '' : 'animation:none'}">
+          <span class="diary-time">${e.time}</span>
+          <span class="diary-text">${e.emoji} ${e.text}</span>
+        </div>`
+      ).join('');
+    }
+
+    const _origShowPopup = showPopup;
+    showPopup = function (msg) {
+      _origShowPopup(msg);
+      if (!state.isAlive) return;
+      const name = state.petName || 'Pet';
+      const map = {
+        'FED!': ['🍖', name + ' enjoyed their meal.'],
+        'HAPPY!': ['😊', name + ' is feeling joyful!'],
+        'SLEEPING...': ['💤', name + ' drifted off to sleep.'],
+        'RESTED!': ['⚡', name + ' woke up refreshed.'],
+        'SICK!': ['🤒', 'Oh no — ' + name + ' got sick!'],
+        'CURED!': ['💊', name + ' is feeling better now.'],
+        'NEED PTS!': ['💰', 'Not enough points to buy that!'],
+        'UNLOCKED!': ['🎉', 'New background unlocked!'],
+        'EQUIPPED': ['🖼️', 'New background equipped!'],
+        'EVOLVED!': ['✨', name + ' EVOLVED! Incredible!'],
+        'JACKPOT!': ['💎', 'JACKPOT! Found a Rare Candy!'],
+      };
+      const e = map[msg];
+      if (e) addDiaryEntry(e[0], e[1]);
+    };
+
+    const _origBootSequence = bootSequence;
+    bootSequence = function () {
+      _origBootSequence();
+      if (state.isAlive) {
+        setTimeout(() => addDiaryEntry('🥚', (state.petName || 'Pet') + ' hatched and is ready!'), 500);
+      }
+    };
+
+    renderDiary();
+
+    // ===========================
+    // FEATURE 3: PERSONALITY QUIZ
+    // ===========================
+    const QUIZ_DATA = [
+      {
+        q: 'Your Pokémon finds a berry bush. What does it do?',
+        opts: [
+          { text: '🍇 Eats everything at once', trait: 'Glutton' },
+          { text: '🧐 Studies it carefully first', trait: 'Scholar' },
+          { text: '🤸 Dances around excitedly', trait: 'Cheerful' },
+          { text: '😴 Naps next to it for later', trait: 'Lazy' },
+        ]
+      },
+      {
+        q: "It's bath time. How does your Pokémon react?",
+        opts: [
+          { text: '🛁 Splashes in with glee', trait: 'Cheerful' },
+          { text: '🏃 Bolts the other direction', trait: 'Wild' },
+          { text: '🎓 Waits patiently — it\'s healthy', trait: 'Scholar' },
+          { text: '💤 Too tired to even care', trait: 'Lazy' },
+        ]
+      },
+      {
+        q: 'A scary Pokémon approaches. What happens?',
+        opts: [
+          { text: '⚔️ Charges forward bravely', trait: 'Brave' },
+          { text: '🙈 Hides behind your legs', trait: 'Timid' },
+          { text: '🤝 Tries to befriend it', trait: 'Cheerful' },
+          { text: "😴 Doesn't notice — too sleepy", trait: 'Lazy' },
+        ]
+      }
+    ];
+
+    const TRAITS = {
+      Glutton: { emoji: '🍖', buff: 'Food restores +10% extra Hunger' },
+      Scholar: { emoji: '📚', buff: 'Earns +15% more Points passively' },
+      Cheerful: { emoji: '✨', buff: 'Happiness decays 20% slower' },
+      Lazy: { emoji: '💤', buff: 'Energy decays 20% slower' },
+      Brave: { emoji: '⚔️', buff: 'First illness never escalates' },
+      Wild: { emoji: '🌿', buff: 'Play boosts happiness by +10 extra' },
+      Timid: { emoji: '🙈', buff: 'Curing sickness is always free' },
+    };
+
+    let quizStep = 0;
+    let traitCounts = {};
+    let petPersonality = localStorage.getItem('classictama_personality') || null;
+    if (petPersonality) state.personality = petPersonality;
+
+    function renderQuiz() {
+      const body = document.getElementById('quizBody');
+      if (!body) return;
+      if (petPersonality) { showTraitResult(body, petPersonality); return; }
+      if (quizStep >= QUIZ_DATA.length) {
+        const winner = Object.entries(traitCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Cheerful';
+        petPersonality = winner;
+        localStorage.setItem('classictama_personality', winner);
+        state.personality = winner;
+        showTraitResult(body, winner);
+        addDiaryEntry('✨', (state.petName || 'Pet') + "'s personality: " + winner + "!");
+        return;
+      }
+      const q = QUIZ_DATA[quizStep];
+      body.innerHTML = `
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options">${q.opts.map(o =>
+        `<button class="quiz-opt-btn" onclick="quizAnswer('${o.trait}')">${o.text}</button>`
+      ).join('')}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:8px;text-align:right">${quizStep + 1} / ${QUIZ_DATA.length}</div>`;
+    }
+
+    function quizAnswer(trait) {
+      traitCounts[trait] = (traitCounts[trait] || 0) + 1;
+      quizStep++;
+      renderQuiz();
+    }
+
+    function showTraitResult(body, trait) {
+      const t = TRAITS[trait] || TRAITS['Cheerful'];
+      body.innerHTML = `
+        <div class="quiz-result">
+          <div style="font-size:30px;margin-bottom:8px">${t.emoji}</div>
+          <div class="quiz-trait-badge">${trait.toUpperCase()}</div>
+          <div class="quiz-buff-desc" style="margin-top:8px">${t.buff}</div>
+          <button class="quiz-reset-btn" onclick="resetQuiz()">↺ Retake Quiz</button>
+        </div>`;
+    }
+
+    function resetQuiz() {
+      quizStep = 0; traitCounts = {};
+      petPersonality = null; state.personality = null;
+      localStorage.removeItem('classictama_personality');
+      renderQuiz();
+    }
+
+    renderQuiz();
+
+
+    // ===========================
+    // MEGA EXPANSION FEATURES
+    // ===========================
+
+    // --- MISSIONS ---
+    function initMissions() {
+      const today = new Date().toDateString();
+      if (!state.missions || state.missions.date !== today) {
+        state.missions = {
+          date: today,
+          tasks: [
+            { type: 'feed', target: 3, progress: 0, desc: 'Feed your pet 3 times', reward: 50 },
+            { type: 'play', target: 2, progress: 0, desc: 'Play 2 minigames', reward: 50 },
+            { type: 'battle', target: 1, progress: 0, desc: 'Win 1 Battle', reward: 100 }
+          ]
+        };
+        saveMissions();
+      }
+      renderMissions();
+    }
+    function saveMissions() { localStorage.setItem('classictama_missions', JSON.stringify(state.missions)); }
+    function renderMissions() {
+      const b = document.getElementById('missionsBody');
+      if (!b) return;
+      b.innerHTML = state.missions.tasks.map(t => {
+        const done = t.progress >= t.target;
+        return `<div style="margin-bottom:8px; font-size:10px; color:${done ? '#4ade80' : '#ccc'}">
+          <div style="margin-bottom:2px;">${done ? '✅' : '⬛'} ${t.desc}</div>
+          <div style="background:rgba(255,255,255,0.1); height:4px; border-radius:2px; overflow:hidden;">
+            <div style="background:#4ade80; height:100%; width:${Math.min(100, (t.progress / t.target) * 100)}%;"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function updateMission(type) {
+      if (!state.missions) return;
+      let updated = false;
+      state.missions.tasks.forEach(t => {
+        if (t.type === type && t.progress < t.target) {
+          t.progress++;
+          updated = true;
+          if (t.progress >= t.target) {
+            addPoints(t.reward);
+            showPopup('MISSION DONE!');
+          }
+        }
+      });
+      if (updated) { saveMissions(); renderMissions(); }
+    }
+    initMissions();
+
+    // --- STAT HISTORY GRAPH ---
+    function updateStatHistory() {
+      state.statHistory.h.push(state.hunger);
+      state.statHistory.hap.push(state.happiness);
+      state.statHistory.e.push(state.energy);
+      if (state.statHistory.h.length > 30) {
+        state.statHistory.h.shift(); state.statHistory.hap.shift(); state.statHistory.e.shift();
+      }
+      drawStatGraph();
+    }
+    function drawStatGraph() {
+      const c = document.getElementById('statGraph');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const w = c.width, h = c.height, len = 30;
+      const step = w / (len - 1);
+      function drawLine(arr, color) {
+        ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+        for (let i = 0; i < arr.length; i++) {
+          const x = i * step; const y = h - (arr[i] / 100) * h;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      drawLine(state.statHistory.h, '#ef4444');
+      drawLine(state.statHistory.hap, '#eab308');
+      drawLine(state.statHistory.e, '#3b82f6');
+    }
+
+    // --- INVENTORY ---
+    const ITEMS_DB = {
+      berry: { name: 'Berry', icon: '🍒', use: () => { state.hunger = clamp(state.hunger + 20); updateMission('feed'); } },
+      pokepuff: { name: 'Poké Puff', icon: '🧁', use: () => { state.hunger = clamp(state.hunger + 40); state.happiness = clamp(state.happiness + 10); updateMission('feed'); } },
+      potion: { name: 'Potion', icon: '🧪', use: () => { if (state.isSick) { state.isSick = false; state.sickTicks = 0; updateMission('cure'); return true; } return false; } },
+      rarecandy: { name: 'Rare Candy', icon: '🍬', use: () => { state.hunger = 100; state.happiness = 100; state.energy = 100; updateMission('feed'); } }
+    };
+    function renderInventory() {
+      const b = document.getElementById('inventoryGrid');
+      if (!b) return;
+      b.innerHTML = Object.keys(state.inventory).map(k => {
+        const count = state.inventory[k];
+        if (count <= 0) return '';
+        const it = ITEMS_DB[k];
+        return `<div class="inv-item" onclick="useItem('${k}')">
+          <div class="inv-icon">${it.icon}</div><div class="inv-count">x${count}</div><div class="inv-name">${it.name}</div>
+        </div>`;
+      }).join('');
+    }
+    window.useItem = function (id) {
+      if (state.inventory[id] > 0) {
+        const res = ITEMS_DB[id].use();
+        if (res !== false) {
+          state.inventory[id]--;
+          localStorage.setItem('classictama_inv', JSON.stringify(state.inventory));
+          if (bState && bState.p && bState.p.hp > 0) { bState.p.hp = Math.min(100, bState.p.hp + 50); updateBattleUI(); }
+          playSound('feed'); showPopup('USED ' + ITEMS_DB[id].name.toUpperCase() + '!');
+          updateUI(); renderInventory();
+        } else { showPopup('NOT SICK!'); }
+      }
+    };
+    function addRandomItem() {
+      const keys = Object.keys(ITEMS_DB);
+      const k = keys[Math.floor(Math.random() * keys.length)];
+      state.inventory[k] = (state.inventory[k] || 0) + 1;
+      localStorage.setItem('classictama_inv', JSON.stringify(state.inventory));
+      showPopup('FOUND ' + ITEMS_DB[k].icon);
+    }
+
+    // --- MODALS ---
+    window.openModal = function (id) {
+      document.querySelectorAll('.app-modal').forEach(m => m.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'modalInventory') renderInventory();
+      if (id === 'modalEvoTree') renderEvoTree();
+      if (id === 'modalBattle') initBattle();
+    };
+    window.closeModal = function (id) { document.getElementById(id).classList.remove('active'); };
+
+    // --- BATTLE ---
+    const TYPE_CHART = {
+      Normal: { Rock: 0.5, Ghost: 0 },
+      Fire: { Fire: 0.5, Water: 0.5, Grass: 2, Ice: 2, Bug: 2, Rock: 0.5, Dragon: 0.5 },
+      Water: { Fire: 2, Water: 0.5, Grass: 0.5, Ground: 2, Rock: 2, Dragon: 0.5 },
+      Grass: { Fire: 0.5, Water: 2, Grass: 0.5, Poison: 0.5, Ground: 2, Flying: 0.5, Bug: 0.5, Rock: 2, Dragon: 0.5 },
+      Electric: { Water: 2, Grass: 0.5, Electric: 0.5, Ground: 0, Flying: 2, Dragon: 0.5 },
+      Ice: { Fire: 0.5, Water: 0.5, Grass: 2, Ice: 0.5, Ground: 2, Flying: 2, Dragon: 2 },
+      Fighting: { Normal: 2, Ice: 2, Poison: 0.5, Flying: 0.5, Psychic: 0.5, Bug: 0.5, Rock: 2, Ghost: 0, Fairy: 0.5 },
+      Poison: { Grass: 2, Poison: 0.5, Ground: 0.5, Rock: 0.5, Ghost: 0.5, Fairy: 2 },
+      Ground: { Fire: 2, Grass: 0.5, Electric: 2, Poison: 2, Flying: 0, Bug: 0.5, Rock: 2 },
+      Flying: { Grass: 2, Electric: 0.5, Fighting: 2, Bug: 2, Rock: 0.5 },
+      Psychic: { Fighting: 2, Poison: 2, Psychic: 0.5 },
+      Bug: { Fire: 0.5, Grass: 2, Fighting: 0.5, Poison: 0.5, Flying: 0.5, Psychic: 2, Ghost: 0.5, Fairy: 0.5 },
+      Rock: { Fire: 2, Ice: 2, Fighting: 0.5, Ground: 0.5, Flying: 2, Bug: 2 },
+      Ghost: { Normal: 0, Psychic: 2, Ghost: 2 },
+      Dragon: { Dragon: 2, Fairy: 0 },
+      Fairy: { Fire: 0.5, Fighting: 2, Poison: 0.5, Dragon: 2 }
+    };
+
+    const MOVES = {
+      Normal: [{ name: 'Tackle', pwr: 40 }, { name: 'Slam', pwr: 80 }],
+      Fire: [{ name: 'Ember', pwr: 40 }, { name: 'Flamethrower', pwr: 90 }],
+      Water: [{ name: 'Water Gun', pwr: 40 }, { name: 'Hydro Pump', pwr: 110 }],
+      Grass: [{ name: 'Vine Whip', pwr: 45 }, { name: 'Solar Beam', pwr: 120 }],
+      Electric: [{ name: 'Thunder Shock', pwr: 40 }, { name: 'Thunderbolt', pwr: 90 }],
+      Ice: [{ name: 'Ice Shard', pwr: 40 }, { name: 'Ice Beam', pwr: 90 }],
+      Fighting: [{ name: 'Karate Chop', pwr: 50 }, { name: 'Cross Chop', pwr: 100 }],
+      Poison: [{ name: 'Poison Sting', pwr: 35 }, { name: 'Sludge Bomb', pwr: 90 }],
+      Ground: [{ name: 'Mud-Slap', pwr: 20 }, { name: 'Earthquake', pwr: 100 }],
+      Flying: [{ name: 'Peck', pwr: 35 }, { name: 'Fly', pwr: 90 }],
+      Psychic: [{ name: 'Confusion', pwr: 50 }, { name: 'Psychic', pwr: 90 }],
+      Bug: [{ name: 'Bug Bite', pwr: 60 }, { name: 'Megahorn', pwr: 120 }],
+      Rock: [{ name: 'Rock Throw', pwr: 50 }, { name: 'Rock Slide', pwr: 75 }],
+      Ghost: [{ name: 'Lick', pwr: 30 }, { name: 'Shadow Ball', pwr: 80 }],
+      Dragon: [{ name: 'Twister', pwr: 40 }, { name: 'Dragon Claw', pwr: 80 }],
+      Fairy: [{ name: 'Fairy Wind', pwr: 40 }, { name: 'Moonblast', pwr: 95 }]
+    };
+
+    let bState = null;
+
+    function getDEX(id) { return DEX_DATA[id] || { types: ['Normal'] }; }
+
+    function generateMoves(pokeId) {
+      const types = getDEX(pokeId).types;
+      const type1 = types[0];
+      const type2 = types[1] || 'Normal';
+      return [
+        { ...MOVES.Normal[0], type: 'Normal' },
+        { ...MOVES[type1][0], type: type1 },
+        { ...(MOVES[type2]?.[0] || MOVES.Normal[1]), type: type2 },
+        { ...MOVES[type1][1], type: type1 }
+      ];
+    }
+
+    function initBattle() {
+      if (!state.activePokemon) { alert("Select a Pokémon first!"); closeModal('modalBattle'); return; }
+      const enemy = POKEMON[Math.floor(Math.random() * POKEMON.length)];
+
+      bState = {
+        p: { id: state.activePokemon.id, name: state.petName || state.activePokemon.name, maxHp: 100, hp: 100, types: getDEX(state.activePokemon.id).types, moves: generateMoves(state.activePokemon.id) },
+        e: { id: enemy.id, name: enemy.name, maxHp: 100, hp: 100, types: getDEX(enemy.id).types, moves: generateMoves(enemy.id) },
+        turn: 'player', animating: false
+      };
+
+      document.getElementById('battlePlayerImg').src = state.activePokemon.sprite;
+      document.getElementById('battlePlayerName').textContent = bState.p.name;
+      document.getElementById('battleEnemyImg').src = enemy.sprite;
+      document.getElementById('battleEnemyName').textContent = bState.e.name;
+
+      for (let i = 0; i < 4; i++) { document.getElementById('move' + i).textContent = bState.p.moves[i].name; }
+      updateBattleUI();
+
+      bLog(`Wild ${bState.e.name} appeared!`, () => {
+        document.getElementById('battleMainMenu').style.display = 'grid';
+        document.getElementById('battleFightMenu').style.display = 'none';
+      });
+      playCry(bState.e.id);
+    }
+
+    function getEffectiveness(moveType, targetTypes) {
+      let mult = 1;
+      targetTypes.forEach(tt => {
+        if (TYPE_CHART[moveType] && TYPE_CHART[moveType][tt] !== undefined) mult *= TYPE_CHART[moveType][tt];
+      });
+      return mult;
+    }
+
+    function updateBattleUI() {
+      if (!bState) return;
+      const updateBar = (id, cur, max) => {
+        const p = (cur / max) * 100;
+        const el = document.getElementById(id);
+        el.style.width = p + '%';
+        if (p > 50) el.style.backgroundColor = '#48f858';
+        else if (p > 20) el.style.backgroundColor = '#f8d030';
+        else el.style.backgroundColor = '#f85838';
+      };
+      updateBar('battlePlayerHP', bState.p.hp, bState.p.maxHp);
+      updateBar('battleEnemyHP', bState.e.hp, bState.e.maxHp);
+      document.getElementById('battlePlayerHPText').textContent = `${Math.floor(bState.p.hp)}/${bState.p.maxHp}`;
+    }
+
+    function bLog(msg, callback) {
+      bState.animating = true;
+      document.getElementById('battleMainMenu').style.display = 'none';
+      document.getElementById('battleFightMenu').style.display = 'none';
+      const el = document.getElementById('battleDialog');
+      el.textContent = '';
+      let i = 0;
+      const typeW = setInterval(() => {
+        el.textContent += msg.charAt(i); i++;
+        if (i >= msg.length) {
+          clearInterval(typeW);
+          setTimeout(() => { bState.animating = false; if (callback) callback(); }, 1200);
+        }
+      }, 30);
+    }
+
+    window.openFightMenu = function () {
+      if (bState.animating) return;
+      document.getElementById('battleMainMenu').style.display = 'none';
+      document.getElementById('battleFightMenu').style.display = 'grid';
+    };
+
+    window.battleRun = function () {
+      if (bState.animating) return;
+      bLog('Got away safely!', () => closeModal('modalBattle'));
+    };
+
+    window.openBattleBag = function () {
+      if (bState.animating) return;
+      closeModal('modalBattle');
+      openModal('modalInventory');
+    };
+
+    window.useMove = function (idx) {
+      if (bState.turn !== 'player' || bState.animating) return;
+      const move = bState.p.moves[idx];
+      executeAttack('player', move, () => {
+        if (bState.e.hp > 0) {
+          bState.turn = 'enemy';
+          const eMove = bState.e.moves[Math.floor(Math.random() * 4)];
+          executeAttack('enemy', eMove, () => {
+            if (bState.p.hp <= 0) {
+              bLog(`${bState.p.name} fainted! You blacked out.`, () => closeModal('modalBattle'));
+            } else {
+              bState.turn = 'player';
+              document.getElementById('battleDialog').textContent = 'What will ' + bState.p.name + ' do?';
+              document.getElementById('battleMainMenu').style.display = 'grid';
+            }
+          });
+        } else {
+          bLog(`Wild ${bState.e.name} fainted! You won 250 PTS!`, () => {
+            playSound('win'); addPoints(250); updateMission('battle');
+            if (Math.random() < 0.4) addRandomItem();
+            closeModal('modalBattle');
+          });
+        }
+      });
+    };
+
+    function executeAttack(turn, move, callback) {
+      const attacker = turn === 'player' ? bState.p : bState.e;
+      const defender = turn === 'player' ? bState.e : bState.p;
+
+      bLog(`${attacker.name} used ${move.name}!`, () => {
+        let eff = getEffectiveness(move.type, defender.types);
+        let stab = attacker.types.includes(move.type) ? 1.5 : 1.0;
+        let dmg = (move.pwr * 0.3) * eff * stab * (0.85 + Math.random() * 0.15);
+        defender.hp = Math.max(0, defender.hp - dmg);
+
+        playSound('btn');
+        const dImg = document.getElementById(turn === 'player' ? 'battleEnemyImg' : 'battlePlayerImg');
+        dImg.classList.add('battle-flash'); setTimeout(() => dImg.classList.remove('battle-flash'), 600);
+        updateBattleUI();
+
+        if (eff > 1) bLog("It's super effective!", callback);
+        else if (eff < 1 && eff > 0) bLog("It's not very effective...", callback);
+        else if (eff === 0) bLog("It had no effect!", callback);
+        else callback();
+      });
+    }
+
+    // --- EVO TREE ----
+    function renderEvoTree() {
+      const c = document.getElementById('evoTreeContainer');
+      let html = '';
+
+      const targets = new Set();
+      POKEMON.forEach(p => {
+        if (p.evolveTo) {
+          if (Array.isArray(p.evolveTo)) p.evolveTo.forEach(t => targets.add(t));
+          else targets.add(p.evolveTo);
+        }
+      });
+      const starters = POKEMON.filter(p => !targets.has(p.id));
+
+      const chains = [];
+      function traverse(pId, currentChain) {
+        currentChain.push(pId);
+        const p = POKEMON.find(poke => poke.id === pId);
+        if (p && p.evolveTo) {
+          if (Array.isArray(p.evolveTo)) {
+            p.evolveTo.forEach(t => traverse(t, [...currentChain]));
+          } else {
+            traverse(p.evolveTo, [...currentChain]);
+          }
+        } else {
+          chains.push(currentChain);
+        }
+      }
+      starters.forEach(s => traverse(s.id, []));
+
+      chains.forEach(chain => {
+        html += `<div class="evo-chain">`;
+        chain.forEach((id, idx) => {
+          const curr = POKEMON.find(p => p.id === id);
+          if (!curr) return;
+          const unlocked = state.points >= curr.unlock;
+          html += `<div class="evo-node ${unlocked ? 'unlocked' : 'locked'}">
+            <img src="${curr.sprite}"><div>${curr.name}</div>
+            <div style="font-size:8px;">${idx > 0 ? curr.unlock + ' PTS' : 'STARTER'}</div>
+          </div>`;
+          if (idx < chain.length - 1) html += `<div class="evo-arrow">→</div>`;
+        });
+        html += `</div>`;
+      });
+      c.innerHTML = html;
+    }
+
+    // --- GIFT CARD ---
+    window.openGiftCardModal = function () {
+      openModal('modalGiftCard');
+      const c = document.getElementById('giftCardCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#334155'; ctx.fillRect(10, 10, c.width - 20, c.height - 20);
+      ctx.fillStyle = '#fff'; ctx.font = '20px sans-serif';
+      ctx.fillText("Tamapochi Trade Card", 20, 40);
+      ctx.font = '14px sans-serif';
+      ctx.fillText("Name: " + (state.petName || 'Unknown'), 20, 80);
+      ctx.fillText("Points: " + state.points, 20, 100);
+      ctx.fillText("Streak: " + state.streak + " Days", 20, 120);
+      if (state.activePokemon) {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = () => { ctx.drawImage(img, 20, 140, 60, 60); };
+        img.src = state.activePokemon.sprite;
+      }
+      const tradeCodeStr = btoa(`${state.activePokemon?.id || '1'}|${state.points}|${state.streak}`);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${tradeCodeStr}&color=ffffff&bgcolor=334155`;
+      const qrImg = new Image(); qrImg.crossOrigin = 'anonymous';
+      qrImg.onload = () => {
+        ctx.drawImage(qrImg, c.width - 120, 40, 100, 100);
+        ctx.font = '10px monospace'; ctx.fillText("Scan to Import", c.width - 110, 155);
+      };
+      qrImg.src = qrUrl;
+    };
+    window.downloadGiftCard = function () {
+      const c = document.getElementById('giftCardCanvas');
+      const link = document.createElement('a'); link.download = 'tamapochi-card.png';
+      link.href = c.toDataURL('image/png'); link.click();
+    };
+
+    // ===== BACKGROUND KANTO STARTERS SPAWNER =====
+    (function spawnParticles() {
+      const types = ['bg-leaf', 'bg-ember', 'bg-bubble'];
+      function createParticle() {
+        const p = document.createElement('div');
+        const type = types[Math.floor(Math.random() * types.length)];
+        p.className = 'bg-particle ' + type;
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = '100vh';
+
+        let dur = 10 + Math.random() * 15;
+        if (type === 'bg-ember') dur = 5 + Math.random() * 5; // Fast
+        if (type === 'bg-bubble') dur = 12 + Math.random() * 10; // Slow
+        if (type === 'bg-leaf') dur = 15 + Math.random() * 10; // Sway
+
+        p.style.animationDuration = dur + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), dur * 1000);
+      }
+      for (let i = 0; i < 45; i++) setTimeout(createParticle, Math.random() * 5000);
+      setInterval(createParticle, 400);
+    })();
+
+  </script>
+</body>
+
+</html>
